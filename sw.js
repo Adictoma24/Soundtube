@@ -1,4 +1,4 @@
-const CACHE_NAME = "soundtube-v6-cache-1";
+const CACHE_NAME = "soundtube-v9-cache-2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -27,16 +27,39 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isHtmlOrNav =
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith("/index.html") ||
+    url.pathname.endsWith("/manifest.webmanifest");
+
+  if (isHtmlOrNav) {
+    event.respondWith(
+      fetch(new Request(event.request, { cache: "no-store" }))
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
+      const networkFetch = fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => cached);
+      return cached || networkFetch;
     })
   );
 });
