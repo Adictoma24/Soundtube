@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
-  <title>Soundtube v6</title>
+  <title>Soundtube</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
       --bg-1: #0b1020;
@@ -518,7 +519,14 @@
       if (idx >= 0) state.favorites.splice(idx, 1);
       else state.favorites.unshift({ id: item.id, title: item.title, channel: item.channel });
       localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
-      syncUI();
+  
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    syncUI();
       if (state.activeTab === "favorites") renderGrid();
     }
 
@@ -577,7 +585,14 @@
       state.lastPlayed = { id: item.id, title: item.title };
       localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
       showError("");
-      syncUI();
+  
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    syncUI();
       renderGrid();
 
       els.dockStatus.textContent = "Se încarcă...";
@@ -678,7 +693,14 @@
       els.apiKeyInput.value = "";
       state.apiKey = "";
       localStorage.removeItem(STORAGE_KEYS.apiKey);
-      syncUI();
+  
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    syncUI();
     });
 
     els.saveSettingsBtn.addEventListener("click", () => {
@@ -686,12 +708,26 @@
       state.under10 = els.under10Toggle.checked;
       localStorage.setItem(STORAGE_KEYS.apiKey, state.apiKey);
       localStorage.setItem(STORAGE_KEYS.under10, String(state.under10));
-      syncUI();
+  
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    syncUI();
       els.settingsModal.classList.remove("open");
       if (els.searchInput.value.trim() && state.apiKey) {
         searchYouTube(els.searchInput.value.trim());
       }
     });
+
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
     syncUI();
     renderGrid();
