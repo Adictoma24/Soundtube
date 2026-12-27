@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <title>Soundtube v4</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #17153b;
+      --glass: rgba(255, 255, 255, 0.11);
+      --glass-strong: rgba(255, 255, 255, 0.18);
+      --border: rgba(255, 255, 255, 0.2);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent-a: #38bdf8;
+      --accent-b: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.28), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding: 14px 14px 128px;
+    }
+
+    .app { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    header.glass {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px; object-fit: cover;
+      background: rgba(255,255,255,0.92); border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.2px; }
+    .brand .sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    button, input {
+      font: inherit;
+      color: var(--text);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      padding: 9px 13px;
+    }
+
+    button { cursor: pointer; font-weight: 600; transition: transform 0.08s ease, background 0.15s ease; }
+    button:active { transform: scale(0.97); }
+    button.primary { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); border: none; color: #fff; }
+    button.ghost { background: transparent; }
+
+    .status-bar {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+
+    .search-box { display: flex; gap: 8px; }
+    .search-box input { flex: 1; min-width: 0; background: rgba(15, 23, 42, 0.55); }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tabs button.active { background: linear-gradient(135deg, rgba(56,189,248,0.35), rgba(168,85,247,0.35)); border-color: rgba(255,255,255,0.45); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+
+    .card { padding: 10px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+    .thumb-wrap { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16/9; background: rgba(0,0,0,0.35); }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(15,23,42,0.78); border: 1px solid rgba(255,255,255,0.22);
+      padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .card-meta { font-size: 0.76rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 6px; margin-top: auto; }
+    .card-actions button.play { flex: 1; }
+
+    .curtain-wrap { position: relative; overflow: hidden; padding: 10px; }
+    .player-frame { width: 100%; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #000; }
+    .audio-curtain {
+      position: absolute; inset: 10px; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.92), rgba(88,28,135,0.78));
+      backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      text-align: center; padding: 14px;
+    }
+    .audio-curtain.hidden { display: none; }
+
+    .dock {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30;
+      max-width: 780px; margin: 0 auto; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .dock-top { display: flex; align-items: center; gap: 10px; }
+    .dock-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,0.1); }
+    .dock-info { flex: 1; min-width: 0; }
+    .dock-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-status { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .error-banner {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(127, 29, 29, 0.45);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .error-banner.show { display: block; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.76); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 460px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; }
+    .field input { background: rgba(15,23,42,0.65); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.45); border: 1px solid var(--border);
+    }
+    .toggle-row small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+
+    .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; border-radius: 999px; background: rgba(148,163,184,0.35);
+      transition: 0.2s; cursor: pointer;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
+      border-radius: 50%; background: #fff; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="glass">
+      <div class="brand">
+        <img
+          id="brandLogo"
+          class="brand-logo"
+          src="./logo.png"
+          alt="Soundtube logo"
+          onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%2338bdf8%22/><polygon points=%2224,18 48,32 24,46%22 fill=%22white%22/></svg>'"
+        />
+        <div style="min-width:0">
+          <h1>Soundtube v4</h1>
+          <div id="lastPlayed" class="sub">Ultimul: nimic încă</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="toggleAudioModeBtn" type="button">Audio-Only</button>
+        <button id="openSettingsBtn" type="button">Settings</button>
+      </div>
+    </header>
+
+    <div class="glass status-bar">
+      <div><span id="modeDot" class="dot"></span><span id="modeLabel">Mod local / demo</span></div>
+      <div id="kidsFilterBadge" style="color:var(--muted)">Sub 10 ani: ON</div>
+    </div>
+
+    <div id="errorBanner" class="glass error-banner"></div>
+
+    <form id="searchForm" class="search-box">
+      <input id="searchInput" type="search" placeholder="Caută povești, cântece sau lipește un link YouTube..." autocomplete="off" />
+      <button class="primary" type="submit">Caută</button>
+    </form>
+
+    <div class="tabs">
+      <button id="tabDiscover" class="active" type="button">Descoperă</button>
+      <button id="tabFavorites" type="button">Favorite (0)</button>
+    </div>
+
+    <section class="glass curtain-wrap">
+      <div class="player-frame">
+        <div id="ytPlayer"></div>
+      </div>
+      <div id="audioCurtain" class="audio-curtain">
+        <strong>Cortină Audio Activă</strong>
+        <span style="font-size:0.84rem;color:var(--muted)">Redarea continuă fără distragere vizuală.</span>
+        <button id="showVideoBtn" type="button">Vezi video</button>
+      </div>
+    </section>
+
+    <section id="resultsGrid" class="grid"></section>
+  </div>
+
+  <div class="glass dock">
+    <div class="dock-top">
+      <img id="dockThumb" class="dock-thumb" src="./logo.png" alt="" />
+      <div class="dock-info">
+        <div id="dockTitle" class="dock-title">Selectează un clip</div>
+        <div id="dockStatus" class="dock-status">Pregătit</div>
+      </div>
+      <div class="row">
+        <button id="prevBtn" type="button" aria-label="Anterior">⏮</button>
+        <button id="playPauseBtn" class="primary" type="button" aria-label="Play/Pauză">▶</button>
+        <button id="nextBtn" type="button" aria-label="Următor">⏭</button>
+        <button id="dockFavBtn" type="button" aria-label="Favorit">♡</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="glass modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Settings — Soundtube v4</strong>
+        <button id="closeSettingsBtn" class="ghost" type="button">✕</button>
+      </div>
+
+      <div id="pinGate">
+        <div class="field">
+          <label for="pinInput">Introdu PIN-ul parental (implicit: 1234)</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="1234" />
+        </div>
+        <button id="unlockBtn" class="primary" type="button" style="width:100%;margin-top:8px">Deblochează</button>
+      </div>
+
+      <div id="settingsBody" style="display:none;flex-direction:column;gap:12px">
+        <div class="field">
+          <label for="apiKeyInput">YouTube Data API v3 Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Filtru copii sub 10 ani</strong>
+            <small>Activează safeSearch=strict și ascunde clipurile marcate restricționat/18+ (verificare asistată de rating).</small>
+          </div>
+          <label class="switch">
+            <input id="under10Toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row" style="justify-content:flex-end">
+          <button id="clearKeyBtn" class="ghost" type="button">Șterge cheia</button>
+          <button id="saveSettingsBtn" class="primary" type="button">Salvează</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      apiKey: "soundtube_v4_api_key",
+      favorites: "soundtube_v4_favorites",
+      lastPlayed: "soundtube_v4_last_played",
+      audioOnly: "soundtube_v4_audio_only",
+      under10: "soundtube_v4_under_10"
+    };
+    const DEFAULT_PIN = "1234";
+
+    const DEMO_ITEMS = [
+      { id: "jfKfPfyJRdk", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "General" },
+      { id: "aqz-KE-bpKQ", title: "Big Buck Bunny - Poveste animată scurtă", channel: "Blender", ratingNote: "General" },
+      { id: "2OEL4P1Rz04", title: "Muzică liniștitoare pentru somn și lectură", channel: "Soothing Relaxation", ratingNote: "General" }
+    ];
+
+    const state = {
+      apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
+      favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]"),
+      lastPlayed: JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"),
+      audioOnly: localStorage.getItem(STORAGE_KEYS.audioOnly) !== "false",
+      under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
+      activeTab: "discover",
+      items: [...DEMO_ITEMS],
+      currentIndex: 0,
+      player: null,
+      playerReady: false
+    };
+
+    const els = {
+      lastPlayed: document.getElementById("lastPlayed"),
+      modeDot: document.getElementById("modeDot"),
+      modeLabel: document.getElementById("modeLabel"),
+      kidsFilterBadge: document.getElementById("kidsFilterBadge"),
+      errorBanner: document.getElementById("errorBanner"),
+      searchForm: document.getElementById("searchForm"),
+      searchInput: document.getElementById("searchInput"),
+      tabDiscover: document.getElementById("tabDiscover"),
+      tabFavorites: document.getElementById("tabFavorites"),
+      resultsGrid: document.getElementById("resultsGrid"),
+      audioCurtain: document.getElementById("audioCurtain"),
+      showVideoBtn: document.getElementById("showVideoBtn"),
+      toggleAudioModeBtn: document.getElementById("toggleAudioModeBtn"),
+      dockThumb: document.getElementById("dockThumb"),
+      dockTitle: document.getElementById("dockTitle"),
+      dockStatus: document.getElementById("dockStatus"),
+      prevBtn: document.getElementById("prevBtn"),
+      playPauseBtn: document.getElementById("playPauseBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      dockFavBtn: document.getElementById("dockFavBtn"),
+      settingsModal: document.getElementById("settingsModal"),
+      openSettingsBtn: document.getElementById("openSettingsBtn"),
+      closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+      pinGate: document.getElementById("pinGate"),
+      pinInput: document.getElementById("pinInput"),
+      unlockBtn: document.getElementById("unlockBtn"),
+      settingsBody: document.getElementById("settingsBody"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      under10Toggle: document.getElementById("under10Toggle"),
+      clearKeyBtn: document.getElementById("clearKeyBtn"),
+      saveSettingsBtn: document.getElementById("saveSettingsBtn")
+    };
+
+    function showError(msg) {
+      if (!msg) {
+        els.errorBanner.classList.remove("show");
+        els.errorBanner.textContent = "";
+        return;
+      }
+      els.errorBanner.textContent = msg;
+      els.errorBanner.classList.add("show");
+    }
+
+    function syncUI() {
+      const hasKey = Boolean(state.apiKey.trim());
+      els.modeDot.className = "dot " + (hasKey ? "ok" : "");
+      els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
+      els.kidsFilterBadge.textContent = state.under10 ? "Sub 10 ani: ON" : "Sub 10 ani: OFF";
+      els.toggleAudioModeBtn.textContent = state.audioOnly ? "Audio-Only" : "Video";
+      els.audioCurtain.classList.toggle("hidden", !state.audioOnly);
+      els.tabFavorites.textContent = `Favorite (${state.favorites.length})`;
+      els.lastPlayed.textContent = state.lastPlayed
+        ? `Ultimul: ${state.lastPlayed.title}`
+        : "Ultimul: nimic încă";
+
+      const current = state.items[state.currentIndex];
+      if (current) {
+        els.dockTitle.textContent = current.title;
+        els.dockThumb.src = `https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`;
+        const isFav = state.favorites.some(f => f.id === current.id);
+        els.dockFavBtn.textContent = isFav ? "♥" : "♡";
+      }
+    }
+
+    function extractYouTubeId(input) {
+      const trimmed = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function isAllowedUnder10(item, contentRating = {}) {
+      if (!state.under10) return true;
+      const text = `${item.title || ""} ${item.channel || ""} ${item.description || ""}`.toLowerCase();
+      const blockedTerms = ["18+", "nsfw", "adult", "explicit", "horror", "creepy", "gore", "uncensored"];
+      if (blockedTerms.some(t => text.includes(t))) return false;
+      if (contentRating.ytRating === "ytAgeRestricted") return false;
+      return true;
+    }
+
+    async function searchYouTube(query) {
+      showError("");
+      const directId = extractYouTubeId(query);
+      if (directId) {
+        state.items = [{ id: directId, title: `Clip YouTube (${directId})`, channel: "Link direct", ratingNote: "Direct" }];
+        state.activeTab = "discover";
+        renderGrid();
+        playIndex(0);
+        return;
+      }
+
+      if (!state.apiKey.trim()) {
+        const q = query.toLowerCase();
+        state.items = DEMO_ITEMS.filter(i => i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q));
+        if (!state.items.length) state.items = [...DEMO_ITEMS];
+        renderGrid();
+        return;
+      }
+
+      const params = new URLSearchParams({
+        part: "snippet",
+        type: "video",
+        maxResults: "12",
+        q: query,
+        key: state.apiKey.trim()
+      });
+      if (state.under10) {
+        params.set("safeSearch", "strict");
+        params.set("videoEmbeddable", "true");
+      }
+
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data?.error?.message || "Eroare la căutarea pe YouTube API.");
+        return;
+      }
+
+      const rawItems = (data.items || []).map(it => ({
+        id: it.id?.videoId,
+        title: it.snippet?.title || "Clip YouTube",
+        channel: it.snippet?.channelTitle || "Canal",
+        description: it.snippet?.description || ""
+      })).filter(x => x.id);
+
+      let ratingsMap = {};
+      if (state.under10 && rawItems.length) {
+        try {
+          const vParams = new URLSearchParams({
+            part: "contentDetails",
+            id: rawItems.map(x => x.id).join(","),
+            key: state.apiKey.trim()
+          });
+          const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?${vParams.toString()}`);
+          const vData = await vRes.json();
+          (vData.items || []).forEach(v => {
+            ratingsMap[v.id] = v.contentDetails?.contentRating || {};
+          });
+        } catch (_) {}
+      }
+
+      state.items = rawItems
+        .filter(item => isAllowedUnder10(item, ratingsMap[item.id]))
+        .map(item => ({
+          ...item,
+          ratingNote: state.under10 ? "Filtru <10 ani" : "Standard"
+        }));
+
+      state.activeTab = "discover";
+      renderGrid();
+    }
+
+    function toggleFavorite(item) {
+      const idx = state.favorites.findIndex(f => f.id === item.id);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.unshift({ id: item.id, title: item.title, channel: item.channel });
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+      syncUI();
+      if (state.activeTab === "favorites") renderGrid();
+    }
+
+    function renderGrid() {
+      const list = state.activeTab === "favorites" ? state.favorites : state.items;
+      els.tabDiscover.classList.toggle("active", state.activeTab === "discover");
+      els.tabFavorites.classList.toggle("active", state.activeTab === "favorites");
+
+      els.resultsGrid.innerHTML = "";
+      if (!list.length) {
+        els.resultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Niciun rezultat disponibil.</div></div>`;
+        return;
+      }
+
+      list.forEach((item, idx) => {
+        const isFav = state.favorites.some(f => f.id === item.id);
+        const card = document.createElement("article");
+        card.className = "glass card";
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="https://i.ytimg.com/vi/${item.id}/hqdefault.jpg" alt="${item.title}" loading="lazy" />
+            <span class="badge">${item.ratingNote || "Audio"}</span>
+          </div>
+          <div class="card-title">${item.title}</div>
+          <div class="card-meta">${item.channel || "YouTube"}</div>
+          <div class="card-actions">
+            <button class="primary play" type="button">Redă</button>
+            <button class="fav" type="button">${isFav ? "♥" : "♡"}</button>
+          </div>
+        `;
+        card.querySelector(".play").addEventListener("click", () => {
+          if (state.activeTab === "favorites") state.items = [...state.favorites];
+          playIndex(idx);
+        });
+        card.querySelector(".fav").addEventListener("click", () => toggleFavorite(item));
+        els.resultsGrid.appendChild(card);
+      });
+    }
+
+    function playIndex(idx) {
+      if (!state.items.length) return;
+      state.currentIndex = (idx + state.items.length) % state.items.length;
+      const item = state.items[state.currentIndex];
+      state.lastPlayed = { id: item.id, title: item.title };
+      localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
+      showError("");
+      syncUI();
+
+      els.dockStatus.textContent = "Se încarcă...";
+      if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
+        state.player.loadVideoById(item.id);
+      } else {
+        els.dockStatus.textContent = "Playerul se inițializează...";
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
+      state.player = new YT.Player("ytPlayer", {
+        height: "100%",
+        width: "100%",
+        videoId: state.items[0].id,
+        playerVars: {
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          ...(origin ? { origin } : {})
+        },
+        events: {
+          onReady: () => {
+            state.playerReady = true;
+            els.dockStatus.textContent = "Player pregătit";
+          },
+          onStateChange: (ev) => {
+            if (ev.data === YT.PlayerState.PLAYING) {
+              els.playPauseBtn.textContent = "❚❚";
+              els.dockStatus.textContent = "Redare activă";
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              els.playPauseBtn.textContent = "▶";
+              els.dockStatus.textContent = "Pauză";
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              playIndex(state.currentIndex + 1);
+            }
+          },
+          onError: (ev) => {
+            els.dockStatus.textContent = `Eroare YT (${ev.data})`;
+            showError(`Redarea în iframe a returnat codul ${ev.data}. Verifică URL-ul HTTPS sau restricțiile clipului.`);
+          }
+        }
+      });
+    };
+
+    const ytTag = document.createElement("script");
+    ytTag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytTag);
+
+    els.searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = els.searchInput.value.trim();
+      if (q) searchYouTube(q);
+    });
+
+    els.tabDiscover.addEventListener("click", () => { state.activeTab = "discover"; renderGrid(); });
+    els.tabFavorites.addEventListener("click", () => { state.activeTab = "favorites"; renderGrid(); });
+
+    els.toggleAudioModeBtn.addEventListener("click", () => {
+      state.audioOnly = !state.audioOnly;
+      localStorage.setItem(STORAGE_KEYS.audioOnly, String(state.audioOnly));
+      syncUI();
+    });
+    els.showVideoBtn.addEventListener("click", () => {
+      state.audioOnly = false;
+      localStorage.setItem(STORAGE_KEYS.audioOnly, "false");
+      syncUI();
+    });
+
+    els.prevBtn.addEventListener("click", () => playIndex(state.currentIndex - 1));
+    els.nextBtn.addEventListener("click", () => playIndex(state.currentIndex + 1));
+    els.dockFavBtn.addEventListener("click", () => {
+      const cur = state.items[state.currentIndex];
+      if (cur) toggleFavorite(cur);
+    });
+
+    els.playPauseBtn.addEventListener("click", () => {
+      if (!state.player || !state.playerReady) {
+        playIndex(state.currentIndex);
+        return;
+      }
+      const st = state.player.getPlayerState?.();
+      if (st === YT.PlayerState.PLAYING) state.player.pauseVideo();
+      else state.player.playVideo();
+    });
+
+    els.openSettingsBtn.addEventListener("click", () => {
+      els.pinInput.value = "";
+      els.pinGate.style.display = "block";
+      els.settingsBody.style.display = "none";
+      els.settingsModal.classList.add("open");
+    });
+    els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("open"));
+
+    els.unlockBtn.addEventListener("click", () => {
+      if (els.pinInput.value.trim() === DEFAULT_PIN) {
+        els.apiKeyInput.value = state.apiKey;
+        els.under10Toggle.checked = state.under10;
+        els.pinGate.style.display = "none";
+        els.settingsBody.style.display = "flex";
+      } else {
+        showError("PIN greșit (implicit: 1234).");
+      }
+    });
+
+    els.clearKeyBtn.addEventListener("click", () => {
+      els.apiKeyInput.value = "";
+      state.apiKey = "";
+      localStorage.removeItem(STORAGE_KEYS.apiKey);
+      syncUI();
+    });
+
+    els.saveSettingsBtn.addEventListener("click", () => {
+      state.apiKey = els.apiKeyInput.value.trim();
+      state.under10 = els.under10Toggle.checked;
+      localStorage.setItem(STORAGE_KEYS.apiKey, state.apiKey);
+      localStorage.setItem(STORAGE_KEYS.under10, String(state.under10));
+      syncUI();
+      els.settingsModal.classList.remove("open");
+      if (els.searchInput.value.trim() && state.apiKey) {
+        searchYouTube(els.searchInput.value.trim());
+      }
+    });
+
+    syncUI();
+    renderGrid();
+  </script>
+</body>
+</html>
