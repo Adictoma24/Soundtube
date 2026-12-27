@@ -1,4 +1,4 @@
-const CACHE_NAME = "soundtube-v9-cache-2";
+const CACHE_NAME = "soundtube-v10-cache-1";
 const ASSETS = [
   "./",
   "./index.html",
