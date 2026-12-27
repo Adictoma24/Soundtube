@@ -208,6 +208,26 @@
       background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.6);
       color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
+  
+    @media (orientation: landscape) and (max-height: 540px) {
+      body { padding: 10px 14px 104px; }
+      header.glass { padding: 8px 14px; }
+      .brand-logo { width: 38px; height: 38px; }
+      .search-box input { padding: 10px 14px; font-size: 1rem; }
+      .search-box button { padding: 10px 16px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    }
+
+  
+    .pagination {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 4px; flex-wrap: wrap;
+    }
+    .page-btn.active {
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      border: none; color: #fff;
+    }
+
   </style>
 </head>
 <body>
@@ -239,6 +259,7 @@
     </div>
 
     <section id="resultsGrid" class="grid"></section>
+    <nav id="paginationBar" class="pagination" aria-label="Paginare rezultate"></nav>
 
     <div class="footer-settings">
       <button id="openSettingsBtn" type="button">⚙️ Setări (părinți)</button>
@@ -340,7 +361,10 @@
       history: "soundtube_v7_history",
       lastPlayed: "soundtube_v4_last_played",
       under10: "soundtube_v4_under_10",
-      showDemo: "soundtube_v7_show_demo"
+      showDemo: "soundtube_v7_show_demo",
+      lastQuery: "soundtube_v8_last_query",
+      lastResults: "soundtube_v8_last_results",
+      currentPage: "soundtube_v8_current_page"
     };
     const DEFAULT_PIN = "1234";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -387,11 +411,18 @@
       lastPlayed: JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"),
       under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
       showDemo: initialShowDemo,
+      lastQuery: localStorage.getItem(STORAGE_KEYS.lastQuery) || "",
+      currentPage: Math.min(3, Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.currentPage) || "1"))),
       activeTab: "discover",
-      items: initialShowDemo ? DEMO_ITEMS.filter(i => !initialDislikes.some(d => d.id === i.id)) : [],
+      items: (() => {
+        const saved = loadArray(STORAGE_KEYS.lastResults).filter(i => !initialDislikes.some(d => d.id === i.id));
+        if (saved.length) return saved;
+        return initialShowDemo ? DEMO_ITEMS.filter(i => !initialDislikes.some(d => d.id === i.id)) : [];
+      })(),
       currentIndex: 0,
       player: null,
-      playerReady: false
+      playerReady: false,
+      keepAliveAudio: null
     };
 
     const els = {
@@ -405,6 +436,7 @@
       tabDiscover: document.getElementById("tabDiscover"),
       tabFavorites: document.getElementById("tabFavorites"),
       resultsGrid: document.getElementById("resultsGrid"),
+      paginationBar: document.getElementById("paginationBar"),
       dockThumb: document.getElementById("dockThumb"),
       dockTitle: document.getElementById("dockTitle"),
       dockStatus: document.getElementById("dockStatus"),
@@ -428,6 +460,82 @@
       clearHistoryBtn: document.getElementById("clearHistoryBtn"),
       historyList: document.getElementById("historyList")
     };
+
+    
+    const MAX_PAGES = 3;
+    const PER_PAGE = 6;
+
+    function updateMediaSession(item, isPlaying = true) {
+      if (!("mediaSession" in navigator) || !item) return;
+      const nid = normalizeId(item.id);
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: item.title || "Soundtube",
+          artist: item.channel || "YouTube",
+          album: "Soundtube",
+          artwork: [
+            { src: `https://i.ytimg.com/vi/${nid}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" },
+            { src: "./logo.png", sizes: "192x192", type: "image/png" }
+          ]
+        });
+        navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+        navigator.mediaSession.setActionHandler("play", () => {
+          startBackgroundKeepAlive();
+          state.player?.playVideo?.();
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          state.player?.pauseVideo?.();
+          stopBackgroundKeepAlive();
+        });
+        navigator.mediaSession.setActionHandler("previoustrack", () => playIndex(state.currentIndex - 1));
+        navigator.mediaSession.setActionHandler("nexttrack", () => playIndex(state.currentIndex + 1));
+      } catch (_) {}
+    }
+
+    // Fallback audio loop (WAV silențios foarte scurt) pentru a ajuta păstrarea sesiunii media la lock screen pe unele browsere
+    function ensureKeepAliveAudio() {
+      if (state.keepAliveAudio) return state.keepAliveAudio;
+      const wavDataUri = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      const audio = new Audio(wavDataUri);
+      audio.loop = true;
+      audio.volume = 0.01;
+      state.keepAliveAudio = audio;
+      return audio;
+    }
+
+    function startBackgroundKeepAlive() {
+      const audio = ensureKeepAliveAudio();
+      audio.play().catch(() => {});
+    }
+
+    function stopBackgroundKeepAlive() {
+      state.keepAliveAudio?.pause?.();
+    }
+
+    function renderPagination(totalItems) {
+      const bar = els.paginationBar;
+      if (!bar) return;
+      bar.innerHTML = "";
+      if (state.activeTab === "favorites" || totalItems <= PER_PAGE) return;
+
+      const totalPages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(totalItems / PER_PAGE)));
+      if (state.currentPage > totalPages) state.currentPage = 1;
+
+      for (let p = 1; p <= MAX_PAGES; p++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-btn" + (p === state.currentPage ? " active" : "");
+        btn.textContent = `Pagina ${p}`;
+        btn.disabled = p > totalPages;
+        btn.addEventListener("click", () => {
+          state.currentPage = p;
+          localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
+          renderGrid();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        bar.appendChild(btn);
+      }
+    }
 
     function isDisliked(id) {
       const nid = normalizeId(id);
@@ -538,7 +646,7 @@
       }
 
       const params = new URLSearchParams({
-        part: "snippet", type: "video", maxResults: "12", q: query, key: state.apiKey.trim()
+        part: "snippet", type: "video", maxResults: "18", q: query, key: state.apiKey.trim()
       });
       if (state.under10) {
         params.set("safeSearch", "strict");
@@ -575,6 +683,11 @@
         .filter(item => isAllowedUnder10(item, ratingsMap[item.id]))
         .map(item => ({ ...item, ratingNote: state.under10 ? "Filtru <10 ani" : "Standard" }));
 
+      state.lastQuery = query;
+      state.currentPage = 1;
+      localStorage.setItem(STORAGE_KEYS.lastQuery, query);
+      localStorage.setItem(STORAGE_KEYS.currentPage, "1");
+      localStorage.setItem(STORAGE_KEYS.lastResults, JSON.stringify(state.items.slice(0, MAX_PAGES * PER_PAGE)));
       state.activeTab = "discover";
       renderGrid();
     }
@@ -614,8 +727,9 @@
     }
 
     function selectAndPlayFromGrid(idx) {
-      const list = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
-      const item = list[idx];
+      const fullList = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
+      const offset = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
+      const item = fullList[offset + idx];
       if (!item || isDisliked(item.id)) return;
       if (state.activeTab === "favorites") state.items = [...list];
       const realIdx = state.items.findIndex(x => normalizeId(x.id) === normalizeId(item.id));
@@ -623,7 +737,11 @@
     }
 
     function renderGrid() {
-      const list = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
+      const fullList = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
+      const startIdx = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
+      const list = state.activeTab === "favorites"
+        ? fullList
+        : fullList.slice(startIdx, startIdx + PER_PAGE);
       els.tabDiscover.classList.toggle("active", state.activeTab === "discover");
       els.tabFavorites.classList.toggle("active", state.activeTab === "favorites");
 
@@ -669,6 +787,7 @@
         card.querySelector(".dislike-btn").addEventListener("click", () => toggleDislike(item));
         els.resultsGrid.appendChild(card);
       });
+      renderPagination(fullList.length);
     }
 
     function renderHistory() {
@@ -722,6 +841,8 @@
       syncUI();
       renderGrid();
 
+      updateMediaSession(item, true);
+      startBackgroundKeepAlive();
       els.dockStatus.textContent = "Se încarcă...";
       if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
         state.player.loadVideoById(nid);
@@ -740,9 +861,19 @@
         events: {
           onReady: () => { state.playerReady = true; els.dockStatus.textContent = "Pregătit"; },
           onStateChange: (ev) => {
-            if (ev.data === YT.PlayerState.PLAYING) { els.playPauseBtn.textContent = "❚❚"; els.dockStatus.textContent = "Se redă..."; }
-            else if (ev.data === YT.PlayerState.PAUSED) { els.playPauseBtn.textContent = "▶"; els.dockStatus.textContent = "Pauză"; }
-            else if (ev.data === YT.PlayerState.ENDED) playIndex(state.currentIndex + 1);
+            const cur = state.items[state.currentIndex];
+            if (ev.data === YT.PlayerState.PLAYING) {
+              els.playPauseBtn.textContent = "❚❚";
+              els.dockStatus.textContent = "Se redă...";
+              startBackgroundKeepAlive();
+              updateMediaSession(cur, true);
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              els.playPauseBtn.textContent = "▶";
+              els.dockStatus.textContent = "Pauză";
+              updateMediaSession(cur, false);
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              playIndex(state.currentIndex + 1);
+            }
           },
           onError: (ev) => {
             els.dockStatus.textContent = "Nu pot reda această poveste";
@@ -837,6 +968,9 @@
       window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
 
+    if (state.lastQuery) {
+      els.searchInput.value = state.lastQuery;
+    }
     syncUI();
     renderGrid();
   </script>
