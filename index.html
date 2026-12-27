@@ -82,12 +82,13 @@
     button.ghost { background: transparent; }
 
     .fav-btn.is-fav, #dockFavBtn.is-fav {
-      background: rgba(251, 113, 133, 0.28);
+      background: rgba(251, 113, 133, 0.34);
       border-color: var(--heart);
       color: #ffe4e6;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.35);
     }
     .dislike-btn.is-disliked, #dockDislikeBtn.is-disliked {
-      background: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.38);
       border-color: var(--err);
       color: #fecaca;
     }
@@ -307,7 +308,7 @@
         <div class="toggle-row">
           <div>
             <strong>Afișează clipuri demo la pornire</strong>
-            <small>Dacă este oprit, la deschidere rămâne doar căutarea și Favoritele (fără cele 3 clipuri demo).</small>
+            <small>Implicit oprit: la deschidere rămâne doar căutarea și Favoritele (fără cele 3 clipuri demo).</small>
           </div>
           <label class="switch">
             <input id="showDemoToggle" type="checkbox" />
@@ -350,25 +351,44 @@
       { id: "2OEL4P1Rz04", title: "Muzică liniștitoare pentru somn și lectură", channel: "Soothing Relaxation", ratingNote: "Audio" }
     ];
 
+    function normalizeId(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+      return /^[a-zA-Z0-9_-]{11}$/.test(s) ? s : s;
+    }
+
     function pruneHistory(list) {
       const cutoff = Date.now() - SEVEN_DAYS_MS;
       return (Array.isArray(list) ? list : []).filter(entry => Number(entry.openedAt || 0) >= cutoff);
     }
 
-    const initialShowDemo = localStorage.getItem(STORAGE_KEYS.showDemo) !== "false";
-    const initialHistory = pruneHistory(JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]"));
+    function loadArray(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    // Implicit OPRIT (false) pentru clipurile demo la pornire
+    const initialShowDemo = localStorage.getItem(STORAGE_KEYS.showDemo) === "true";
+    const initialDislikes = loadArray(STORAGE_KEYS.dislikes).map(d => ({ ...d, id: normalizeId(d.id) }));
+    const initialFavorites = loadArray(STORAGE_KEYS.favorites).map(f => ({ ...f, id: normalizeId(f.id) }));
+    const initialHistory = pruneHistory(loadArray(STORAGE_KEYS.history)).map(h => ({ ...h, id: normalizeId(h.id) }));
     localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(initialHistory));
 
     const state = {
       apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
-      favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]"),
-      dislikes: JSON.parse(localStorage.getItem(STORAGE_KEYS.dislikes) || "[]"),
+      favorites: initialFavorites,
+      dislikes: initialDislikes,
       history: initialHistory,
       lastPlayed: JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"),
       under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
       showDemo: initialShowDemo,
       activeTab: "discover",
-      items: initialShowDemo ? [...DEMO_ITEMS] : [],
+      items: initialShowDemo ? DEMO_ITEMS.filter(i => !initialDislikes.some(d => d.id === i.id)) : [],
       currentIndex: 0,
       player: null,
       playerReady: false
@@ -410,11 +430,13 @@
     };
 
     function isDisliked(id) {
-      return state.dislikes.some(d => d.id === id);
+      const nid = normalizeId(id);
+      return state.dislikes.some(d => normalizeId(d.id) === nid);
     }
 
     function isFavorite(id) {
-      return state.favorites.some(f => f.id === id);
+      const nid = normalizeId(id);
+      return state.favorites.some(f => normalizeId(f.id) === nid);
     }
 
     function showError(msg) {
@@ -428,15 +450,16 @@
     }
 
     function recordHistory(item) {
+      const nid = normalizeId(item.id);
       state.history = pruneHistory(state.history);
       const entry = {
-        id: item.id,
-        title: item.title || item.id,
+        id: nid,
+        title: item.title || nid,
         channel: item.channel || "YouTube",
-        url: `https://youtu.be/${item.id}`,
+        url: `https://youtu.be/${nid}`,
         openedAt: Date.now()
       };
-      state.history = [entry, ...state.history.filter(h => h.id !== item.id)].slice(0, 200);
+      state.history = [entry, ...state.history.filter(h => normalizeId(h.id) !== nid)].slice(0, 200);
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
       if (els.settingsBody.style.display === "flex") renderHistory();
     }
@@ -456,10 +479,11 @@
 
       const current = state.items[state.currentIndex];
       if (current) {
+        const nid = normalizeId(current.id);
         els.dockTitle.textContent = current.title;
-        els.dockThumb.src = `https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`;
-        const fav = isFavorite(current.id);
-        const dis = isDisliked(current.id);
+        els.dockThumb.src = `https://i.ytimg.com/vi/${nid}/hqdefault.jpg`;
+        const fav = isFavorite(nid);
+        const dis = isDisliked(nid);
         els.dockFavBtn.textContent = fav ? "♥" : "♡";
         els.dockFavBtn.classList.toggle("is-fav", fav);
         els.dockDislikeBtn.classList.toggle("is-disliked", dis);
@@ -529,7 +553,7 @@
       }
 
       const rawItems = (data.items || []).map(it => ({
-        id: it.id?.videoId,
+        id: normalizeId(it.id?.videoId),
         title: it.snippet?.title || "Poveste",
         channel: it.snippet?.channelTitle || "Canal",
         description: it.snippet?.description || ""
@@ -543,7 +567,7 @@
           });
           const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?${vParams.toString()}`);
           const vData = await vRes.json();
-          (vData.items || []).forEach(v => { ratingsMap[v.id] = v.contentDetails?.contentRating || {}; });
+          (vData.items || []).forEach(v => { ratingsMap[normalizeId(v.id)] = v.contentDetails?.contentRating || {}; });
         } catch (_) {}
       }
 
@@ -556,25 +580,27 @@
     }
 
     function toggleFavorite(item) {
-      if (isDisliked(item.id)) return;
-      const idx = state.favorites.findIndex(f => f.id === item.id);
+      const nid = normalizeId(item.id);
+      if (isDisliked(nid)) return;
+      const idx = state.favorites.findIndex(f => normalizeId(f.id) === nid);
       if (idx >= 0) state.favorites.splice(idx, 1);
-      else state.favorites.unshift({ id: item.id, title: item.title, channel: item.channel });
+      else state.favorites.unshift({ id: nid, title: item.title, channel: item.channel || "YouTube" });
       localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
       syncUI();
       renderGrid();
     }
 
     function toggleDislike(item) {
-      const idx = state.dislikes.findIndex(d => d.id === item.id);
+      const nid = normalizeId(item.id);
+      const idx = state.dislikes.findIndex(d => normalizeId(d.id) === nid);
       if (idx >= 0) {
         state.dislikes.splice(idx, 1);
       } else {
-        state.dislikes.unshift({ id: item.id, title: item.title, channel: item.channel, blockedAt: Date.now() });
-        state.favorites = state.favorites.filter(f => f.id !== item.id);
+        state.dislikes.unshift({ id: nid, title: item.title || nid, channel: item.channel || "YouTube", blockedAt: Date.now() });
+        state.favorites = state.favorites.filter(f => normalizeId(f.id) !== nid);
         localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
-        recordHistory(item);
-        if (state.player && state.playerReady && state.items[state.currentIndex]?.id === item.id) {
+        recordHistory({ ...item, id: nid });
+        if (state.player && state.playerReady && normalizeId(state.items[state.currentIndex]?.id) === nid) {
           state.player.stopVideo?.();
           els.dockStatus.textContent = "Blocat (Dislike)";
         }
@@ -588,13 +614,11 @@
     }
 
     function selectAndPlayFromGrid(idx) {
-      const list = state.activeTab === "favorites"
-        ? state.favorites.filter(f => !isDisliked(f.id))
-        : state.items.filter(x => !isDisliked(x.id));
+      const list = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
       const item = list[idx];
       if (!item || isDisliked(item.id)) return;
       if (state.activeTab === "favorites") state.items = [...list];
-      const realIdx = state.items.findIndex(x => x.id === item.id);
+      const realIdx = state.items.findIndex(x => normalizeId(x.id) === normalizeId(item.id));
       playIndex(realIdx >= 0 ? realIdx : 0);
     }
 
@@ -606,19 +630,22 @@
       els.resultsGrid.innerHTML = "";
       if (!list.length) {
         els.resultsGrid.innerHTML = `<div class="glass card"><div class="card-title">${
-          state.activeTab === "favorites" ? "Nu ai povești la Favorite încă." : "Caută o poveste sau lipește un link."
+          state.activeTab === "favorites"
+            ? "Nu ai povești la Favorite încă."
+            : "Caută o poveste sau lipește un link (sau activează clipurile demo din Setări)."
         }</div></div>`;
         return;
       }
 
-      const activeId = state.items[state.currentIndex]?.id;
+      const activeId = normalizeId(state.items[state.currentIndex]?.id);
       list.forEach((item, idx) => {
-        const fav = isFavorite(item.id);
+        const nid = normalizeId(item.id);
+        const fav = isFavorite(nid);
         const card = document.createElement("article");
-        card.className = "glass card" + (item.id === activeId ? " active-card" : "");
+        card.className = "glass card" + (nid === activeId ? " active-card" : "");
         card.innerHTML = `
           <div class="thumb-wrap" role="button" tabindex="0" aria-label="Ascultă ${item.title}">
-            <img src="https://i.ytimg.com/vi/${item.id}/hqdefault.jpg" alt="${item.title}" loading="lazy" />
+            <img src="https://i.ytimg.com/vi/${nid}/hqdefault.jpg" alt="${item.title}" loading="lazy" />
             <span class="badge">${item.ratingNote || "Audio"}</span>
           </div>
           <div class="card-footer">
@@ -653,7 +680,8 @@
         return;
       }
       state.history.forEach(entry => {
-        const blocked = isDisliked(entry.id);
+        const nid = normalizeId(entry.id);
+        const blocked = isDisliked(nid);
         const dateStr = new Date(entry.openedAt).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" });
         const row = document.createElement("div");
         row.className = "history-item" + (blocked ? " blocked" : "");
@@ -661,7 +689,7 @@
           <div class="history-top">
             <div>
               <strong>${entry.title}</strong>
-              <div class="history-link">${entry.url}</div>
+              <div class="history-link">${entry.url || `https://youtu.be/${nid}`}</div>
             </div>
             ${blocked ? `<span class="pill-blocked">Dislike</span>` : `<span style="color:var(--muted);font-size:0.74rem">${dateStr}</span>`}
           </div>
@@ -671,7 +699,7 @@
         `;
         const unbtn = row.querySelector(".unblock-btn");
         if (unbtn) {
-          unbtn.addEventListener("click", () => toggleDislike({ id: entry.id, title: entry.title, channel: entry.channel }));
+          unbtn.addEventListener("click", () => toggleDislike({ id: nid, title: entry.title, channel: entry.channel }));
         }
         els.historyList.appendChild(row);
       });
@@ -681,13 +709,14 @@
       if (!state.items.length) return;
       state.currentIndex = (idx + state.items.length) % state.items.length;
       const item = state.items[state.currentIndex];
-      recordHistory(item);
-      if (isDisliked(item.id)) {
+      const nid = normalizeId(item.id);
+      recordHistory({ ...item, id: nid });
+      if (isDisliked(nid)) {
         els.dockStatus.textContent = "Blocat (Dislike)";
         showError("Acest clip este marcat cu Dislike și nu poate fi deschis.");
         return;
       }
-      state.lastPlayed = { id: item.id, title: item.title };
+      state.lastPlayed = { id: nid, title: item.title };
       localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
       showError("");
       syncUI();
@@ -695,7 +724,7 @@
 
       els.dockStatus.textContent = "Se încarcă...";
       if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
-        state.player.loadVideoById(item.id);
+        state.player.loadVideoById(nid);
       } else {
         els.dockStatus.textContent = "Pregătesc redarea...";
       }
@@ -703,7 +732,8 @@
 
     window.onYouTubeIframeAPIReady = function () {
       const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
-      const firstId = (state.items[0] && !isDisliked(state.items[0].id)) ? state.items[0].id : "jfKfPfyJRdk";
+      const candidate = state.items.find(x => !isDisliked(x.id));
+      const firstId = candidate ? normalizeId(candidate.id) : "jfKfPfyJRdk";
       state.player = new YT.Player("ytPlayer", {
         height: "1", width: "1", videoId: firstId,
         playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...(origin ? { origin } : {}) },
