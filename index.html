@@ -22,6 +22,7 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
+      --heart: #fb7185;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -80,31 +81,26 @@
     button.primary { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); border: none; color: #fff; }
     button.ghost { background: transparent; }
 
-    /* Search bar mărit și prietenos pentru copii de 6-7 ani */
+    .fav-btn.is-fav, #dockFavBtn.is-fav {
+      background: rgba(251, 113, 133, 0.28);
+      border-color: var(--heart);
+      color: #ffe4e6;
+    }
+    .dislike-btn.is-disliked, #dockDislikeBtn.is-disliked {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: var(--err);
+      color: #fecaca;
+    }
+
     .search-box {
-      display: flex;
-      gap: 10px;
-      padding: 6px;
-      border-radius: 22px;
-      background: var(--glass);
-      border: 1px solid rgba(255,255,255,0.28);
-      backdrop-filter: blur(16px);
+      display: flex; gap: 10px; padding: 6px; border-radius: 22px;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(16px);
     }
     .search-box input {
-      flex: 1;
-      min-width: 0;
-      font-size: 1.12rem;
-      padding: 14px 16px;
-      border-radius: 16px;
-      border: none;
-      background: rgba(15, 23, 42, 0.55);
+      flex: 1; min-width: 0; font-size: 1.12rem; padding: 14px 16px;
+      border-radius: 16px; border: none; background: rgba(15, 23, 42, 0.55);
     }
-    .search-box button {
-      font-size: 1.05rem;
-      padding: 14px 20px;
-      border-radius: 16px;
-      flex-shrink: 0;
-    }
+    .search-box button { font-size: 1.05rem; padding: 14px 20px; border-radius: 16px; flex-shrink: 0; }
 
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .tabs button { padding: 12px; font-size: 0.98rem; }
@@ -119,60 +115,37 @@
       padding: 10px; display: flex; flex-direction: column; gap: 8px; position: relative;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .card:hover { border-color: rgba(255, 255, 255, 0.45); }
-    .card.active-card {
-      border-color: var(--accent-a);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
-    }
+    .card.active-card { border-color: var(--accent-a); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
     .thumb-wrap {
       position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16/9;
       background: rgba(0,0,0,0.35); cursor: pointer;
     }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.18s ease; }
-    .thumb-wrap:active img { transform: scale(0.97); }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .badge {
       position: absolute; top: 8px; left: 8px;
       background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.22);
       padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
-    .card-footer {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-    }
+    .card-footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .card-info { min-width: 0; flex: 1; cursor: pointer; }
     .card-title { font-size: 0.94rem; font-weight: 600; line-height: 1.3; }
     .card-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .fav-btn {
-      padding: 7px 10px; font-size: 1.05rem; border-radius: 12px; flex-shrink: 0;
-    }
+    .card-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .icon-btn { padding: 7px 9px; font-size: 1rem; border-radius: 12px; }
 
-    /* Playerul audio-only ascuns vizual (rămâne funcțional pentru redare) */
     .hidden-player-engine {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-      left: -9999px;
-      bottom: 0;
+      position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; bottom: 0;
     }
 
-    .footer-settings {
-      display: flex;
-      justify-content: center;
-      margin-top: 8px;
-    }
+    .footer-settings { display: flex; justify-content: center; margin-top: 8px; }
     .footer-settings button {
-      font-size: 0.88rem;
-      color: var(--muted);
-      background: rgba(255,255,255,0.06);
-      border-color: rgba(255,255,255,0.14);
-      padding: 8px 16px;
+      font-size: 0.88rem; color: var(--muted); background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.14); padding: 8px 16px;
     }
 
     .dock {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30;
-      max-width: 780px; margin: 0 auto; padding: 10px 12px;
-      display: flex; flex-direction: column; gap: 8px;
+      max-width: 780px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
     .dock-top { display: flex; align-items: center; gap: 10px; }
     .dock-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,0.1); }
@@ -180,29 +153,16 @@
     .dock-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dock-status { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Elemente de diagnostic mutate în Settings */
     .status-bar {
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(15,23,42,0.55);
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
+      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.55); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem;
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--warn); }
     .dot.ok { background: var(--ok); }
-    .dot.err { background: var(--err); }
 
     .error-banner {
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      background: rgba(127, 29, 29, 0.45);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      display: none;
+      border: 1px solid rgba(239, 68, 68, 0.55); background: rgba(127, 29, 29, 0.45);
+      border-radius: 14px; padding: 10px 12px; font-size: 0.82rem; display: none;
     }
     .error-banner.show { display: block; }
 
@@ -211,7 +171,7 @@
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 460px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 90dvh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 540px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 90dvh; overflow-y: auto; }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; }
     .field input { background: rgba(15,23,42,0.65); }
 
@@ -233,6 +193,20 @@
     }
     .switch input:checked + .slider { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); }
     .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .history-box { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.5); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;
+    }
+    .history-item.blocked { border-color: rgba(239,68,68,0.65); background: rgba(127,29,29,0.28); }
+    .history-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .history-link { color: var(--accent-a); word-break: break-all; font-size: 0.76rem; }
+    .history-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill-blocked {
+      background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.6);
+      color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -270,7 +244,6 @@
     </div>
   </div>
 
-  <!-- Motor audio YouTube (fără interfață video pentru copil) -->
   <div class="hidden-player-engine" aria-hidden="true">
     <div id="ytPlayer"></div>
   </div>
@@ -287,6 +260,7 @@
         <button id="playPauseBtn" class="primary" type="button" aria-label="Play/Pauză">▶</button>
         <button id="nextBtn" type="button" aria-label="Următor">⏭</button>
         <button id="dockFavBtn" type="button" aria-label="Favorit">♡</button>
+        <button id="dockDislikeBtn" class="dislike-btn" type="button" aria-label="Dislike">👎</button>
       </div>
     </div>
   </div>
@@ -294,7 +268,7 @@
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="glass modal">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong>Setări părinți — Soundtube v6</strong>
+        <strong>Setări părinți — Soundtube</strong>
         <button id="closeSettingsBtn" class="ghost" type="button">✕</button>
       </div>
 
@@ -307,7 +281,6 @@
       </div>
 
       <div id="settingsBody" style="display:none;flex-direction:column;gap:12px">
-        <!-- Cele 2 frame-uri mutate aici din pagina principală -->
         <div class="status-bar">
           <div><span id="modeDot" class="dot"></span><span id="modeLabel">Mod local / demo</span></div>
           <div id="kidsFilterBadge" style="color:var(--muted)">Sub 10 ani: ON</div>
@@ -323,10 +296,21 @@
         <div class="toggle-row">
           <div>
             <strong>Filtru copii sub 10 ani</strong>
-            <small>Activează safeSearch=strict și ascunde clipurile marcate restricționat/18+ (verificare asistată de rating).</small>
+            <small>Activează safeSearch=strict și ascunde clipurile marcate restricționat/18+.</small>
           </div>
           <label class="switch">
             <input id="under10Toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Afișează clipuri demo la pornire</strong>
+            <small>Dacă este oprit, la deschidere rămâne doar căutarea și Favoritele (fără cele 3 clipuri demo).</small>
+          </div>
+          <label class="switch">
+            <input id="showDemoToggle" type="checkbox" />
             <span class="slider"></span>
           </label>
         </div>
@@ -335,6 +319,14 @@
           <button id="clearKeyBtn" class="ghost" type="button">Șterge cheia</button>
           <button id="saveSettingsBtn" class="primary" type="button">Salvează</button>
         </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0" />
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Jurnal link-uri (ultimele 7 zile)</strong>
+          <button id="clearHistoryBtn" class="ghost" type="button" style="padding:6px 10px;font-size:0.78rem">Golește jurnalul</button>
+        </div>
+        <div id="historyList" class="history-box"></div>
       </div>
     </div>
   </div>
@@ -343,10 +335,14 @@
     const STORAGE_KEYS = {
       apiKey: "soundtube_v4_api_key",
       favorites: "soundtube_v4_favorites",
+      dislikes: "soundtube_v7_dislikes",
+      history: "soundtube_v7_history",
       lastPlayed: "soundtube_v4_last_played",
-      under10: "soundtube_v4_under_10"
+      under10: "soundtube_v4_under_10",
+      showDemo: "soundtube_v7_show_demo"
     };
     const DEFAULT_PIN = "1234";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const DEMO_ITEMS = [
       { id: "jfKfPfyJRdk", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "Audio" },
@@ -354,13 +350,25 @@
       { id: "2OEL4P1Rz04", title: "Muzică liniștitoare pentru somn și lectură", channel: "Soothing Relaxation", ratingNote: "Audio" }
     ];
 
+    function pruneHistory(list) {
+      const cutoff = Date.now() - SEVEN_DAYS_MS;
+      return (Array.isArray(list) ? list : []).filter(entry => Number(entry.openedAt || 0) >= cutoff);
+    }
+
+    const initialShowDemo = localStorage.getItem(STORAGE_KEYS.showDemo) !== "false";
+    const initialHistory = pruneHistory(JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]"));
+    localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(initialHistory));
+
     const state = {
       apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
       favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]"),
+      dislikes: JSON.parse(localStorage.getItem(STORAGE_KEYS.dislikes) || "[]"),
+      history: initialHistory,
       lastPlayed: JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"),
       under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
+      showDemo: initialShowDemo,
       activeTab: "discover",
-      items: [...DEMO_ITEMS],
+      items: initialShowDemo ? [...DEMO_ITEMS] : [],
       currentIndex: 0,
       player: null,
       playerReady: false
@@ -384,6 +392,7 @@
       playPauseBtn: document.getElementById("playPauseBtn"),
       nextBtn: document.getElementById("nextBtn"),
       dockFavBtn: document.getElementById("dockFavBtn"),
+      dockDislikeBtn: document.getElementById("dockDislikeBtn"),
       settingsModal: document.getElementById("settingsModal"),
       openSettingsBtn: document.getElementById("openSettingsBtn"),
       closeSettingsBtn: document.getElementById("closeSettingsBtn"),
@@ -393,9 +402,20 @@
       settingsBody: document.getElementById("settingsBody"),
       apiKeyInput: document.getElementById("apiKeyInput"),
       under10Toggle: document.getElementById("under10Toggle"),
+      showDemoToggle: document.getElementById("showDemoToggle"),
       clearKeyBtn: document.getElementById("clearKeyBtn"),
-      saveSettingsBtn: document.getElementById("saveSettingsBtn")
+      saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+      clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+      historyList: document.getElementById("historyList")
     };
+
+    function isDisliked(id) {
+      return state.dislikes.some(d => d.id === id);
+    }
+
+    function isFavorite(id) {
+      return state.favorites.some(f => f.id === id);
+    }
 
     function showError(msg) {
       if (!msg) {
@@ -407,12 +427,29 @@
       els.errorBanner.classList.add("show");
     }
 
+    function recordHistory(item) {
+      state.history = pruneHistory(state.history);
+      const entry = {
+        id: item.id,
+        title: item.title || item.id,
+        channel: item.channel || "YouTube",
+        url: `https://youtu.be/${item.id}`,
+        openedAt: Date.now()
+      };
+      state.history = [entry, ...state.history.filter(h => h.id !== item.id)].slice(0, 200);
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+      if (els.settingsBody.style.display === "flex") renderHistory();
+    }
+
     function syncUI() {
       const hasKey = Boolean(state.apiKey.trim());
       els.modeDot.className = "dot " + (hasKey ? "ok" : "");
       els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
       els.kidsFilterBadge.textContent = state.under10 ? "Sub 10 ani: ON" : "Sub 10 ani: OFF";
-      els.tabFavorites.textContent = `Favorite (${state.favorites.length})`;
+
+      const visibleFavs = state.favorites.filter(f => !isDisliked(f.id));
+      els.tabFavorites.textContent = `Favorite (${visibleFavs.length})`;
+
       els.lastPlayed.textContent = state.lastPlayed
         ? `Ultima poveste: ${state.lastPlayed.title}`
         : "Apasă pe o poveste ca să o asculți";
@@ -421,8 +458,17 @@
       if (current) {
         els.dockTitle.textContent = current.title;
         els.dockThumb.src = `https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`;
-        const isFav = state.favorites.some(f => f.id === current.id);
-        els.dockFavBtn.textContent = isFav ? "♥" : "♡";
+        const fav = isFavorite(current.id);
+        const dis = isDisliked(current.id);
+        els.dockFavBtn.textContent = fav ? "♥" : "♡";
+        els.dockFavBtn.classList.toggle("is-fav", fav);
+        els.dockDislikeBtn.classList.toggle("is-disliked", dis);
+      } else {
+        els.dockTitle.textContent = "Alege o poveste";
+        els.dockThumb.src = "./logo.png";
+        els.dockFavBtn.textContent = "♡";
+        els.dockFavBtn.classList.remove("is-fav");
+        els.dockDislikeBtn.classList.remove("is-disliked");
       }
     }
 
@@ -446,7 +492,14 @@
       showError("");
       const directId = extractYouTubeId(query);
       if (directId) {
-        state.items = [{ id: directId, title: `Poveste (${directId})`, channel: "Link direct", ratingNote: "Direct" }];
+        const directItem = { id: directId, title: `Poveste (${directId})`, channel: "Link direct", ratingNote: "Direct" };
+        recordHistory(directItem);
+        if (isDisliked(directId)) {
+          els.dockStatus.textContent = "Clip blocat (Dislike)";
+          showError("Acest clip este marcat cu Dislike și nu poate fi deschis.");
+          return;
+        }
+        state.items = [directItem];
         state.activeTab = "discover";
         renderGrid();
         playIndex(0);
@@ -455,18 +508,13 @@
 
       if (!state.apiKey.trim()) {
         const q = query.toLowerCase();
-        state.items = DEMO_ITEMS.filter(i => i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q));
-        if (!state.items.length) state.items = [...DEMO_ITEMS];
+        state.items = DEMO_ITEMS.filter(i => !isDisliked(i.id) && (i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q)));
         renderGrid();
         return;
       }
 
       const params = new URLSearchParams({
-        part: "snippet",
-        type: "video",
-        maxResults: "12",
-        q: query,
-        key: state.apiKey.trim()
+        part: "snippet", type: "video", maxResults: "12", q: query, key: state.apiKey.trim()
       });
       if (state.under10) {
         params.set("safeSearch", "strict");
@@ -485,70 +533,87 @@
         title: it.snippet?.title || "Poveste",
         channel: it.snippet?.channelTitle || "Canal",
         description: it.snippet?.description || ""
-      })).filter(x => x.id);
+      })).filter(x => x.id && !isDisliked(x.id));
 
       let ratingsMap = {};
       if (state.under10 && rawItems.length) {
         try {
           const vParams = new URLSearchParams({
-            part: "contentDetails",
-            id: rawItems.map(x => x.id).join(","),
-            key: state.apiKey.trim()
+            part: "contentDetails", id: rawItems.map(x => x.id).join(","), key: state.apiKey.trim()
           });
           const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?${vParams.toString()}`);
           const vData = await vRes.json();
-          (vData.items || []).forEach(v => {
-            ratingsMap[v.id] = v.contentDetails?.contentRating || {};
-          });
+          (vData.items || []).forEach(v => { ratingsMap[v.id] = v.contentDetails?.contentRating || {}; });
         } catch (_) {}
       }
 
       state.items = rawItems
         .filter(item => isAllowedUnder10(item, ratingsMap[item.id]))
-        .map(item => ({
-          ...item,
-          ratingNote: state.under10 ? "Filtru <10 ani" : "Standard"
-        }));
+        .map(item => ({ ...item, ratingNote: state.under10 ? "Filtru <10 ani" : "Standard" }));
 
       state.activeTab = "discover";
       renderGrid();
     }
 
     function toggleFavorite(item) {
+      if (isDisliked(item.id)) return;
       const idx = state.favorites.findIndex(f => f.id === item.id);
       if (idx >= 0) state.favorites.splice(idx, 1);
       else state.favorites.unshift({ id: item.id, title: item.title, channel: item.channel });
       localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
-  
-    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      syncUI();
+      renderGrid();
     }
 
-    syncUI();
-      if (state.activeTab === "favorites") renderGrid();
+    function toggleDislike(item) {
+      const idx = state.dislikes.findIndex(d => d.id === item.id);
+      if (idx >= 0) {
+        state.dislikes.splice(idx, 1);
+      } else {
+        state.dislikes.unshift({ id: item.id, title: item.title, channel: item.channel, blockedAt: Date.now() });
+        state.favorites = state.favorites.filter(f => f.id !== item.id);
+        localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+        recordHistory(item);
+        if (state.player && state.playerReady && state.items[state.currentIndex]?.id === item.id) {
+          state.player.stopVideo?.();
+          els.dockStatus.textContent = "Blocat (Dislike)";
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.dislikes, JSON.stringify(state.dislikes));
+      state.items = state.items.filter(x => !isDisliked(x.id));
+      if (state.currentIndex >= state.items.length) state.currentIndex = 0;
+      syncUI();
+      renderGrid();
+      if (els.settingsBody.style.display === "flex") renderHistory();
     }
 
     function selectAndPlayFromGrid(idx) {
-      if (state.activeTab === "favorites") state.items = [...state.favorites];
-      playIndex(idx);
+      const list = state.activeTab === "favorites"
+        ? state.favorites.filter(f => !isDisliked(f.id))
+        : state.items.filter(x => !isDisliked(x.id));
+      const item = list[idx];
+      if (!item || isDisliked(item.id)) return;
+      if (state.activeTab === "favorites") state.items = [...list];
+      const realIdx = state.items.findIndex(x => x.id === item.id);
+      playIndex(realIdx >= 0 ? realIdx : 0);
     }
 
     function renderGrid() {
-      const list = state.activeTab === "favorites" ? state.favorites : state.items;
+      const list = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
       els.tabDiscover.classList.toggle("active", state.activeTab === "discover");
       els.tabFavorites.classList.toggle("active", state.activeTab === "favorites");
 
       els.resultsGrid.innerHTML = "";
       if (!list.length) {
-        els.resultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Nu am găsit povești încă.</div></div>`;
+        els.resultsGrid.innerHTML = `<div class="glass card"><div class="card-title">${
+          state.activeTab === "favorites" ? "Nu ai povești la Favorite încă." : "Caută o poveste sau lipește un link."
+        }</div></div>`;
         return;
       }
 
       const activeId = state.items[state.currentIndex]?.id;
       list.forEach((item, idx) => {
-        const isFav = state.favorites.some(f => f.id === item.id);
+        const fav = isFavorite(item.id);
         const card = document.createElement("article");
         card.className = "glass card" + (item.id === activeId ? " active-card" : "");
         card.innerHTML = `
@@ -561,20 +626,54 @@
               <div class="card-title">${item.title}</div>
               <div class="card-meta">${item.channel || "YouTube"}</div>
             </div>
-            <button class="fav-btn" type="button" aria-label="Salvează la favorite">${isFav ? "♥" : "♡"}</button>
+            <div class="card-actions">
+              <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button" aria-label="Favorite">${fav ? "♥" : "♡"}</button>
+              <button class="icon-btn dislike-btn" type="button" aria-label="Dislike">👎</button>
+            </div>
           </div>
         `;
         const thumb = card.querySelector(".thumb-wrap");
         thumb.addEventListener("click", () => selectAndPlayFromGrid(idx));
         thumb.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            selectAndPlayFromGrid(idx);
-          }
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectAndPlayFromGrid(idx); }
         });
         card.querySelector(".card-info").addEventListener("click", () => selectAndPlayFromGrid(idx));
         card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(item));
+        card.querySelector(".dislike-btn").addEventListener("click", () => toggleDislike(item));
         els.resultsGrid.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      state.history = pruneHistory(state.history);
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+      els.historyList.innerHTML = "";
+      if (!state.history.length) {
+        els.historyList.innerHTML = `<div class="history-item">Niciun link deschis în ultimele 7 zile.</div>`;
+        return;
+      }
+      state.history.forEach(entry => {
+        const blocked = isDisliked(entry.id);
+        const dateStr = new Date(entry.openedAt).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" });
+        const row = document.createElement("div");
+        row.className = "history-item" + (blocked ? " blocked" : "");
+        row.innerHTML = `
+          <div class="history-top">
+            <div>
+              <strong>${entry.title}</strong>
+              <div class="history-link">${entry.url}</div>
+            </div>
+            ${blocked ? `<span class="pill-blocked">Dislike</span>` : `<span style="color:var(--muted);font-size:0.74rem">${dateStr}</span>`}
+          </div>
+          <div class="history-actions">
+            ${blocked ? `<button type="button" class="unblock-btn" style="padding:6px 10px;font-size:0.78rem">Scoate Dislike</button>` : ""}
+          </div>
+        `;
+        const unbtn = row.querySelector(".unblock-btn");
+        if (unbtn) {
+          unbtn.addEventListener("click", () => toggleDislike({ id: entry.id, title: entry.title, channel: entry.channel }));
+        }
+        els.historyList.appendChild(row);
       });
     }
 
@@ -582,17 +681,16 @@
       if (!state.items.length) return;
       state.currentIndex = (idx + state.items.length) % state.items.length;
       const item = state.items[state.currentIndex];
+      recordHistory(item);
+      if (isDisliked(item.id)) {
+        els.dockStatus.textContent = "Blocat (Dislike)";
+        showError("Acest clip este marcat cu Dislike și nu poate fi deschis.");
+        return;
+      }
       state.lastPlayed = { id: item.id, title: item.title };
       localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
       showError("");
-  
-    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
-    syncUI();
+      syncUI();
       renderGrid();
 
       els.dockStatus.textContent = "Se încarcă...";
@@ -605,31 +703,16 @@
 
     window.onYouTubeIframeAPIReady = function () {
       const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
+      const firstId = (state.items[0] && !isDisliked(state.items[0].id)) ? state.items[0].id : "jfKfPfyJRdk";
       state.player = new YT.Player("ytPlayer", {
-        height: "1",
-        width: "1",
-        videoId: state.items[0].id,
-        playerVars: {
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          ...(origin ? { origin } : {})
-        },
+        height: "1", width: "1", videoId: firstId,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...(origin ? { origin } : {}) },
         events: {
-          onReady: () => {
-            state.playerReady = true;
-            els.dockStatus.textContent = "Pregătit";
-          },
+          onReady: () => { state.playerReady = true; els.dockStatus.textContent = "Pregătit"; },
           onStateChange: (ev) => {
-            if (ev.data === YT.PlayerState.PLAYING) {
-              els.playPauseBtn.textContent = "❚❚";
-              els.dockStatus.textContent = "Se redă...";
-            } else if (ev.data === YT.PlayerState.PAUSED) {
-              els.playPauseBtn.textContent = "▶";
-              els.dockStatus.textContent = "Pauză";
-            } else if (ev.data === YT.PlayerState.ENDED) {
-              playIndex(state.currentIndex + 1);
-            }
+            if (ev.data === YT.PlayerState.PLAYING) { els.playPauseBtn.textContent = "❚❚"; els.dockStatus.textContent = "Se redă..."; }
+            else if (ev.data === YT.PlayerState.PAUSED) { els.playPauseBtn.textContent = "▶"; els.dockStatus.textContent = "Pauză"; }
+            else if (ev.data === YT.PlayerState.ENDED) playIndex(state.currentIndex + 1);
           },
           onError: (ev) => {
             els.dockStatus.textContent = "Nu pot reda această poveste";
@@ -654,16 +737,16 @@
 
     els.prevBtn.addEventListener("click", () => playIndex(state.currentIndex - 1));
     els.nextBtn.addEventListener("click", () => playIndex(state.currentIndex + 1));
-    els.dockFavBtn.addEventListener("click", () => {
-      const cur = state.items[state.currentIndex];
-      if (cur) toggleFavorite(cur);
-    });
+    els.dockFavBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleFavorite(cur); });
+    els.dockDislikeBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleDislike(cur); });
 
     els.playPauseBtn.addEventListener("click", () => {
-      if (!state.player || !state.playerReady) {
-        playIndex(state.currentIndex);
+      const cur = state.items[state.currentIndex];
+      if (cur && isDisliked(cur.id)) {
+        showError("Acest clip este marcat cu Dislike și nu poate fi deschis.");
         return;
       }
+      if (!state.player || !state.playerReady) { playIndex(state.currentIndex); return; }
       const st = state.player.getPlayerState?.();
       if (st === YT.PlayerState.PLAYING) state.player.pauseVideo();
       else state.player.playVideo();
@@ -681,8 +764,10 @@
       if (els.pinInput.value.trim() === DEFAULT_PIN) {
         els.apiKeyInput.value = state.apiKey;
         els.under10Toggle.checked = state.under10;
+        els.showDemoToggle.checked = state.showDemo;
         els.pinGate.style.display = "none";
         els.settingsBody.style.display = "flex";
+        renderHistory();
       } else {
         els.pinInput.value = "";
         els.pinInput.placeholder = "PIN greșit";
@@ -693,40 +778,33 @@
       els.apiKeyInput.value = "";
       state.apiKey = "";
       localStorage.removeItem(STORAGE_KEYS.apiKey);
-  
-    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
+      syncUI();
+    });
 
-    syncUI();
+    els.clearHistoryBtn.addEventListener("click", () => {
+      state.history = [];
+      localStorage.setItem(STORAGE_KEYS.history, "[]");
+      renderHistory();
     });
 
     els.saveSettingsBtn.addEventListener("click", () => {
       state.apiKey = els.apiKeyInput.value.trim();
       state.under10 = els.under10Toggle.checked;
+      state.showDemo = els.showDemoToggle.checked;
       localStorage.setItem(STORAGE_KEYS.apiKey, state.apiKey);
       localStorage.setItem(STORAGE_KEYS.under10, String(state.under10));
-  
-    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
-    syncUI();
-      els.settingsModal.classList.remove("open");
-      if (els.searchInput.value.trim() && state.apiKey) {
-        searchYouTube(els.searchInput.value.trim());
+      localStorage.setItem(STORAGE_KEYS.showDemo, String(state.showDemo));
+      if (!els.searchInput.value.trim() && state.activeTab === "discover") {
+        state.items = state.showDemo ? DEMO_ITEMS.filter(i => !isDisliked(i.id)) : [];
       }
+      syncUI();
+      renderGrid();
+      els.settingsModal.classList.remove("open");
+      if (els.searchInput.value.trim() && state.apiKey) searchYouTube(els.searchInput.value.trim());
     });
 
-
     if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
 
     syncUI();
