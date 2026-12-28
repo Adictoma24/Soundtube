@@ -269,6 +269,230 @@
       color: #dcfce7;
     }
 
+  
+    .view-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+    }
+    .view-toolbar small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 2px;
+    }
+
+  
+    /* Apple Liquid Glass + 3D tactile elevation */
+    :root {
+      --glass: rgba(255, 255, 255, 0.10);
+      --glass-strong: rgba(255, 255, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.28);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(125, 211, 252, 0.34), transparent 44%),
+        radial-gradient(circle at 88% 16%, rgba(192, 132, 252, 0.34), transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(56, 189, 248, 0.18), transparent 52%),
+        linear-gradient(160deg, #070b18, #141236 55%, #0c162d);
+    }
+
+    .glass {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.45),
+        0 14px 34px rgba(2, 6, 23, 0.48),
+        0 2px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 36%);
+      opacity: 0.7;
+    }
+
+    .search-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        0 12px 28px rgba(2, 6, 23, 0.45);
+    }
+
+    .search-box input {
+      background: rgba(9, 15, 34, 0.58);
+      box-shadow: inset 0 2px 6px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    button {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -2px 0 rgba(15, 23, 42, 0.42),
+        0 6px 14px rgba(2, 6, 23, 0.36);
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -2px 0 rgba(15, 23, 42, 0.42),
+        0 9px 18px rgba(2, 6, 23, 0.45);
+    }
+
+    button:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow:
+        inset 0 2px 6px rgba(2, 6, 23, 0.5),
+        0 2px 6px rgba(2, 6, 23, 0.3);
+    }
+
+    button.primary,
+    .tabs button.active,
+    .page-btn.active {
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.92), rgba(56, 189, 248, 0.78) 45%, rgba(168, 85, 247, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      color: #fff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -2px 0 rgba(30, 27, 75, 0.55),
+        0 10px 22px rgba(56, 189, 248, 0.28);
+    }
+
+    button.ghost {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(2, 6, 23, 0.24);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .slider {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.75), rgba(148, 163, 184, 0.35));
+      box-shadow: inset 0 2px 5px rgba(2, 6, 23, 0.65), 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .slider::before {
+      box-shadow: 0 3px 8px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .dock {
+      border-radius: 26px;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.55),
+        0 18px 42px rgba(2, 6, 23, 0.65);
+    }
+
+  
+    /* Extra Apple Liquid Glass transparency for menus, cards, modals & buttons */
+    :root {
+      --glass: rgba(255, 255, 255, 0.055);
+      --glass-strong: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.22);
+    }
+
+    .glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025));
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.30),
+        0 12px 30px rgba(2, 6, 23, 0.34);
+    }
+
+    .glass::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.0) 32%);
+      opacity: 0.55;
+    }
+
+    .search-box {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .search-box input {
+      background: rgba(9, 15, 34, 0.28);
+      box-shadow: inset 0 1px 4px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    button {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.035));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1.5px 0 rgba(15, 23, 42, 0.28),
+        0 5px 12px rgba(2, 6, 23, 0.24);
+    }
+
+    button:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.06));
+    }
+
+    button.ghost {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 8px rgba(2, 6, 23, 0.16);
+    }
+
+    button.primary,
+    .tabs button.active,
+    .page-btn.active {
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.62), rgba(56, 189, 248, 0.46) 48%, rgba(168, 85, 247, 0.56));
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -1.5px 0 rgba(30, 27, 75, 0.35),
+        0 8px 18px rgba(56, 189, 248, 0.20);
+    }
+
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.46);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .status-bar,
+    .toggle-row,
+    .history-item {
+      background: rgba(15, 23, 42, 0.26);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .field input {
+      background: rgba(15, 23, 42, 0.34);
+    }
+
+    .dock {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035));
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.46),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.35),
+        0 16px 38px rgba(2, 6, 23, 0.44);
+    }
+
   </style>
 </head>
 <body>
@@ -297,6 +521,17 @@
     <div class="tabs">
       <button id="tabDiscover" class="active" type="button">Povești</button>
       <button id="tabFavorites" type="button">Favorite (0)</button>
+    </div>
+
+    <div class="glass view-toolbar">
+      <div>
+        <strong>Ce ascult …</strong>
+        <small id="viewFilterHint">Afișează toate rezultatele</small>
+      </div>
+      <label class="switch">
+        <input id="viewAllToggle" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
     </div>
 
     <section id="resultsGrid" class="grid"></section>
@@ -385,6 +620,11 @@
         </div>
 
         <div class="field">
+          <label for="searchLimitInput">Număr rezultate la căutare (1–30, împărțite în pagini de max. 6)</label>
+          <input id="searchLimitInput" type="number" min="1" max="30" step="1" placeholder="18" />
+        </div>
+
+        <div class="field">
           <label for="newPinInput">Schimbă PIN-ul parental (opțional, 4–8 cifre)</label>
           <div class="row" style="gap:8px">
             <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nou" style="flex:1;min-width:120px" />
@@ -422,7 +662,9 @@
       lastResults: "soundtube_v8_last_results",
       currentPage: "soundtube_v8_current_page",
       pin: "soundtube_v9_pin",
-      autoplay: "soundtube_v10_autoplay"
+      autoplay: "soundtube_v10_autoplay",
+      searchLimit: "soundtube_v11_search_limit",
+      viewAll: "soundtube_v11_view_all"
     };
     const DEFAULT_PIN = "1234";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -483,7 +725,9 @@
       keepAliveAudio: null,
       autoplay: localStorage.getItem(STORAGE_KEYS.autoplay) !== "false",
       isSeeking: false,
-      progressTimer: null
+      progressTimer: null,
+      searchLimit: Math.min(30, Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.searchLimit) || "18"))),
+      viewAll: localStorage.getItem(STORAGE_KEYS.viewAll) !== "false"
     };
 
     const els = {
@@ -510,6 +754,9 @@
       seekBar: document.getElementById("seekBar"),
       currentTimeLabel: document.getElementById("currentTimeLabel"),
       durationLabel: document.getElementById("durationLabel"),
+      viewAllToggle: document.getElementById("viewAllToggle"),
+      viewFilterHint: document.getElementById("viewFilterHint"),
+      searchLimitInput: document.getElementById("searchLimitInput"),
       settingsModal: document.getElementById("settingsModal"),
       openSettingsBtn: document.getElementById("openSettingsBtn"),
       closeSettingsBtn: document.getElementById("closeSettingsBtn"),
@@ -535,7 +782,6 @@
     }
 
     
-    const MAX_PAGES = 3;
     const PER_PAGE = 6;
 
     function updateMediaSession(item, isPlaying = true) {
@@ -591,15 +837,14 @@
       bar.innerHTML = "";
       if (state.activeTab === "favorites" || totalItems <= PER_PAGE) return;
 
-      const totalPages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(totalItems / PER_PAGE)));
+      const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
       if (state.currentPage > totalPages) state.currentPage = 1;
 
-      for (let p = 1; p <= MAX_PAGES; p++) {
+      for (let p = 1; p <= totalPages; p++) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "page-btn" + (p === state.currentPage ? " active" : "");
         btn.textContent = `Pagina ${p}`;
-        btn.disabled = p > totalPages;
         btn.addEventListener("click", () => {
           state.currentPage = p;
           localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
@@ -608,6 +853,20 @@
         });
         bar.appendChild(btn);
       }
+    }
+
+    
+    function isInRecentHistory(id) {
+      const nid = normalizeId(id);
+      state.history = pruneHistory(state.history);
+      return state.history.some(h => normalizeId(h.id) === nid);
+    }
+
+    function getFilteredList(sourceList) {
+      const base = (Array.isArray(sourceList) ? sourceList : []).filter(x => !isDisliked(x.id));
+      if (state.activeTab === "favorites") return base;
+      if (state.viewAll) return base;
+      return base.filter(item => !isInRecentHistory(item.id));
     }
 
     function isDisliked(id) {
@@ -663,6 +922,14 @@
         els.autoplayBtn.textContent = state.autoplay ? "Auto: ON" : "Auto: OFF";
         els.autoplayBtn.setAttribute("aria-pressed", String(state.autoplay));
         els.autoplayBtn.classList.toggle("is-on", state.autoplay);
+      }
+      if (els.viewAllToggle) {
+        els.viewAllToggle.checked = state.viewAll;
+      }
+      if (els.viewFilterHint) {
+        els.viewFilterHint.textContent = state.viewAll
+          ? "Ascult tot..."
+          : "Ce nu am ascultat încă…";
       }
 
             if (current) {
@@ -725,7 +992,7 @@
       }
 
       const params = new URLSearchParams({
-        part: "snippet", type: "video", maxResults: "18", q: query, key: state.apiKey.trim()
+        part: "snippet", type: "video", maxResults: String(state.searchLimit), q: query, key: state.apiKey.trim()
       });
       if (state.under10) {
         params.set("safeSearch", "strict");
@@ -766,7 +1033,7 @@
       state.currentPage = 1;
       localStorage.setItem(STORAGE_KEYS.lastQuery, query);
       localStorage.setItem(STORAGE_KEYS.currentPage, "1");
-      localStorage.setItem(STORAGE_KEYS.lastResults, JSON.stringify(state.items.slice(0, MAX_PAGES * PER_PAGE)));
+      localStorage.setItem(STORAGE_KEYS.lastResults, JSON.stringify(state.items.slice(0, state.searchLimit)));
       state.activeTab = "discover";
       renderGrid();
     }
@@ -806,17 +1073,17 @@
     }
 
     function selectAndPlayFromGrid(idx) {
-      const fullList = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
+      const fullList = getFilteredList(state.activeTab === "favorites" ? state.favorites : state.items);
       const offset = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
       const item = fullList[offset + idx];
       if (!item || isDisliked(item.id)) return;
-      if (state.activeTab === "favorites") state.items = [...list];
+      if (state.activeTab === "favorites") state.items = [...fullList];
       const realIdx = state.items.findIndex(x => normalizeId(x.id) === normalizeId(item.id));
       playIndex(realIdx >= 0 ? realIdx : 0);
     }
 
     function renderGrid() {
-      const fullList = (state.activeTab === "favorites" ? state.favorites : state.items).filter(x => !isDisliked(x.id));
+      const fullList = getFilteredList(state.activeTab === "favorites" ? state.favorites : state.items);
       const startIdx = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
       const list = state.activeTab === "favorites"
         ? fullList
@@ -1015,6 +1282,16 @@
     els.nextBtn.addEventListener("click", () => playIndex(state.currentIndex + 1));
     els.dockFavBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleFavorite(cur); });
 
+
+    els.viewAllToggle.addEventListener("change", () => {
+      state.viewAll = els.viewAllToggle.checked;
+      localStorage.setItem(STORAGE_KEYS.viewAll, String(state.viewAll));
+      state.currentPage = 1;
+      localStorage.setItem(STORAGE_KEYS.currentPage, "1");
+      syncUI();
+      renderGrid();
+    });
+
     els.autoplayBtn.addEventListener("click", () => {
       state.autoplay = !state.autoplay;
       localStorage.setItem(STORAGE_KEYS.autoplay, String(state.autoplay));
@@ -1065,6 +1342,7 @@
         els.apiKeyInput.value = state.apiKey;
         els.under10Toggle.checked = state.under10;
         els.showDemoToggle.checked = state.showDemo;
+        els.searchLimitInput.value = String(state.searchLimit);
         els.newPinInput.value = "";
         els.confirmPinInput.value = "";
         els.pinFeedback.textContent = "";
@@ -1109,6 +1387,9 @@
       state.apiKey = els.apiKeyInput.value.trim();
       state.under10 = els.under10Toggle.checked;
       state.showDemo = els.showDemoToggle.checked;
+      const parsedLimit = Math.min(30, Math.max(1, Number(els.searchLimitInput.value || state.searchLimit || 18)));
+      state.searchLimit = Number.isFinite(parsedLimit) ? parsedLimit : 18;
+      localStorage.setItem(STORAGE_KEYS.searchLimit, String(state.searchLimit));
       localStorage.setItem(STORAGE_KEYS.apiKey, state.apiKey);
       localStorage.setItem(STORAGE_KEYS.under10, String(state.under10));
       localStorage.setItem(STORAGE_KEYS.showDemo, String(state.showDemo));
