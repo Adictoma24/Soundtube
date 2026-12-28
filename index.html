@@ -348,13 +348,18 @@
 
         <div class="toggle-row">
           <div>
-            <strong>Filtru copii sub 10 ani</strong>
-            <small>Activează safeSearch=strict și ascunde clipurile marcate restricționat/18+.</small>
+            <strong>Filtru copii (vârstă configurabilă)</strong>
+            <small>Sub 13 ani: safeSearch strict + filtru extins; 13–16: moderat; 17+: doar restricționat 18+.</small>
           </div>
           <label class="switch">
             <input id="under10Toggle" type="checkbox" />
             <span class="slider"></span>
           </label>
+        </div>
+
+        <div class="field">
+          <label for="maxAgeInput">Vârsta maximă pentru filtrare (1–17 ani)</label>
+          <input id="maxAgeInput" type="number" min="1" max="17" step="1" placeholder="10" />
         </div>
 
         <div class="toggle-row">
@@ -408,6 +413,7 @@
         history: "soundtube_v7_history",
         lastPlayed: "soundtube_v4_last_played",
         under10: "soundtube_v4_under_10",
+        maxAge: "soundtube_v13_max_age",
         showDemo: "soundtube_v7_show_demo",
         lastQuery: "soundtube_v8_last_query",
         lastResults: "soundtube_v8_last_results",
@@ -433,6 +439,12 @@
         const m = s.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
         if (m) return m[1];
         return /^[a-zA-Z0-9_-]{11}$/.test(s) ? s : s;
+      }
+
+      function clampAge(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return 10;
+        return Math.min(17, Math.max(1, Math.round(n)));
       }
 
       function loadArray(key) {
@@ -475,6 +487,7 @@
           try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"); } catch (_) { return null; }
         })(),
         under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
+        maxAge: clampAge(localStorage.getItem(STORAGE_KEYS.maxAge) || "10"),
         showDemo: initialShowDemo,
         lastQuery: localStorage.getItem(STORAGE_KEYS.lastQuery) || "",
         currentPage: Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.currentPage) || "1")),
@@ -533,6 +546,7 @@
         apiKeySuffixInput: document.getElementById("apiKeySuffixInput"),
         apiKeyPreview: document.getElementById("apiKeyPreview"),
         under10Toggle: document.getElementById("under10Toggle"),
+        maxAgeInput: document.getElementById("maxAgeInput"),
         showDemoToggle: document.getElementById("showDemoToggle"),
         clearKeyBtn: document.getElementById("clearKeyBtn"),
         saveSettingsBtn: document.getElementById("saveSettingsBtn"),
@@ -608,9 +622,10 @@
 
       function syncUI() {
         const hasKey = Boolean(getEffectiveApiKey());
+        const age = clampAge(state.maxAge);
         els.modeDot.className = "dot " + (hasKey ? "ok" : "");
         els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
-        els.kidsFilterBadge.textContent = state.under10 ? "Sub 10 ani: ON" : "Sub 10 ani: OFF";
+        els.kidsFilterBadge.textContent = state.under10 ? `Sub ${age} ani: ON` : `Sub ${age} ani: OFF`;
 
         const visibleFavs = state.favorites.filter(f => !isDisliked(f.id));
         els.tabFavorites.textContent = `Favorite (${visibleFavs.length})`;
@@ -782,19 +797,24 @@
         if (els.settingsBody.style.display === "flex") renderHistory();
       }
 
-      function isAllowedUnder10(item, contentRating = {}) {
+      function isAllowedForAge(item, contentRating = {}) {
         if (!state.under10) return true;
-        const text = `${item.title || ""} ${item.channel || ""} ${item.description || ""}`.toLowerCase();
-        const blocked = ["18+", "nsfw", "adult", "explicit", "horror", "creepy", "gore", "uncensored"];
-        if (blocked.some(t => text.includes(t))) return false;
         if (contentRating.ytRating === "ytAgeRestricted") return false;
-        return true;
+        const age = clampAge(state.maxAge);
+        const text = `${item.title || ""} ${item.channel || ""} ${item.description || ""}`.toLowerCase();
+        const blockedByAge = age < 13
+          ? ["18+", "nsfw", "adult", "explicit", "horror", "creepy", "gore", "uncensored"]
+          : age < 17
+            ? ["18+", "nsfw", "adult", "explicit", "gore", "uncensored"]
+            : [];
+        return !blockedByAge.some(t => text.includes(t));
       }
 
       async function searchYouTube(query) {
         showError("");
         const activeApiKey = getEffectiveApiKey();
         const targetCount = Math.max(1, Number(state.searchLimit || 24));
+        const age = clampAge(state.maxAge);
         if (!activeApiKey) {
           const q = query.toLowerCase();
           state.items = DEMO_ITEMS.filter(i => !isDisliked(i.id) && (i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q)));
@@ -814,7 +834,7 @@
           });
           if (pageToken) params.set("pageToken", pageToken);
           if (state.under10) {
-            params.set("safeSearch", "strict");
+            params.set("safeSearch", age < 13 ? "strict" : "moderate");
             params.set("videoEmbeddable", "true");
           }
           const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
@@ -843,9 +863,9 @@
 
           const filtered = batchRaw
             .filter(x => !isDisliked(x.id))
-            .filter(item => isAllowedUnder10(item, ratingsMap[item.id]))
+            .filter(item => isAllowedForAge(item, ratingsMap[item.id]))
             .filter(item => state.viewAll || !isInRecentHistory(item.id))
-            .map(item => ({ ...item, ratingNote: state.under10 ? "Filtru <10 ani" : "Standard" }));
+            .map(item => ({ ...item, ratingNote: state.under10 ? `Filtru <${age} ani` : "Standard" }));
 
           for (const item of filtered) {
             if (collected.length >= targetCount) break;
@@ -957,6 +977,7 @@
           els.apiKeySuffixInput.value = state.apiKeySuffix;
           updateApiKeyPreview();
           els.under10Toggle.checked = state.under10;
+          els.maxAgeInput.value = String(clampAge(state.maxAge));
           els.showDemoToggle.checked = state.showDemo;
           els.searchLimitInput.value = String(state.searchLimit);
           els.pinGate.style.display = "none";
@@ -989,9 +1010,11 @@
         state.apiKeySuffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
         localStorage.setItem(STORAGE_KEYS.apiKeySuffix, state.apiKeySuffix);
         state.under10 = els.under10Toggle.checked;
+        state.maxAge = clampAge(els.maxAgeInput.value);
         state.showDemo = els.showDemoToggle.checked;
         state.searchLimit = Math.min(30, Math.max(1, Number(els.searchLimitInput.value || 24)));
         localStorage.setItem(STORAGE_KEYS.under10, String(state.under10));
+        localStorage.setItem(STORAGE_KEYS.maxAge, String(state.maxAge));
         localStorage.setItem(STORAGE_KEYS.showDemo, String(state.showDemo));
         localStorage.setItem(STORAGE_KEYS.searchLimit, String(state.searchLimit));
         if (!els.searchInput.value.trim() && state.activeTab === "discover") {
