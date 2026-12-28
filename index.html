@@ -3,26 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#1b2232" />
   <title>Soundtube</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="apple-touch-icon" href="./logo.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
-      --bg-1: #0b1020;
-      --bg-2: #17153b;
-      --glass: rgba(255, 255, 255, 0.11);
-      --glass-strong: rgba(255, 255, 255, 0.18);
-      --border: rgba(255, 255, 255, 0.2);
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --accent-a: #38bdf8;
-      --accent-b: #a855f7;
-      --ok: #22c55e;
+      --border: rgba(255, 255, 255, 0.32);
+      --ok: #34c759;
       --warn: #f59e0b;
       --err: #ef4444;
-      --heart: #fb7185;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,23 +23,29 @@
     body {
       margin: 0;
       min-height: 100dvh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.28), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.28), transparent 45%),
-        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 22%, rgba(148, 163, 184, 0.16), transparent 50%),
+        linear-gradient(165deg, #1b2232, #252d40 55%, #161c2a);
       padding: 14px 14px 235px;
     }
 
     .app { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
     .glass {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      position: relative;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(32px) saturate(160%);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
       border: 1px solid var(--border);
       border-radius: 22px;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+        0 14px 32px rgba(0, 0, 0, 0.28);
     }
 
     header.glass {
@@ -62,7 +61,7 @@
       width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
       background: rgba(255,255,255,0.92); border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.2px; }
+    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; font-weight: 600; }
     .brand .sub { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -72,43 +71,48 @@
       color: var(--text);
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: var(--glass-strong);
+      background: rgba(255, 255, 255, 0.1);
       padding: 10px 14px;
     }
 
     button { cursor: pointer; font-weight: 600; transition: transform 0.08s ease, background 0.15s ease; }
     button:active { transform: scale(0.97); }
-    button.primary { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); border: none; color: #fff; }
-    button.ghost { background: transparent; }
+    button:hover { background: rgba(255, 255, 255, 0.17); }
+    button.ghost { background: rgba(255, 255, 255, 0.04); }
 
     .fav-btn.is-fav, #dockFavBtn.is-fav {
-      background: rgba(251, 113, 133, 0.34);
-      border-color: var(--heart);
+      background: rgba(251, 113, 133, 0.28);
+      border-color: rgba(251, 113, 133, 0.75);
       color: #ffe4e6;
-      box-shadow: 0 0 12px rgba(251, 113, 133, 0.35);
     }
     .dislike-btn.is-disliked, #dockDislikeBtn.is-disliked {
-      background: rgba(239, 68, 68, 0.38);
-      border-color: var(--err);
+      background: rgba(239, 68, 68, 0.32);
+      border-color: rgba(239, 68, 68, 0.75);
       color: #fecaca;
     }
 
     .search-box {
       display: flex; gap: 10px; padding: 6px; border-radius: 22px;
-      background: var(--glass); border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); backdrop-filter: blur(32px);
     }
     .search-box input {
-      flex: 1; min-width: 0; font-size: 1.12rem; padding: 14px 16px;
-      border-radius: 16px; border: none; background: rgba(15, 23, 42, 0.55);
+      flex: 1; min-width: 0; font-size: 1.05rem; padding: 13px 16px;
+      border-radius: 16px; border: 1px solid rgba(255,255,255,0.18); background: rgba(15, 23, 42, 0.32);
     }
-    .search-box button { font-size: 1.05rem; padding: 14px 20px; border-radius: 16px; flex-shrink: 0; }
+    .search-box button { font-size: 1rem; padding: 13px 20px; border-radius: 16px; flex-shrink: 0; }
 
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tabs button { padding: 12px; font-size: 0.98rem; }
-    .tabs button.active {
-      background: linear-gradient(135deg, rgba(56,189,248,0.4), rgba(168,85,247,0.4));
-      border-color: rgba(255,255,255,0.5);
+    .tabs button { padding: 12px; font-size: 0.96rem; }
+    .tabs button.active, .page-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.6);
     }
+
+    .view-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 11px 14px;
+    }
+    .view-toolbar small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 
@@ -116,7 +120,7 @@
       padding: 10px; display: flex; flex-direction: column; gap: 8px; position: relative;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .card.active-card { border-color: var(--accent-a); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+    .card.active-card { border-color: rgba(255, 255, 255, 0.75); }
     .thumb-wrap {
       position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16/9;
       background: rgba(0,0,0,0.35); cursor: pointer;
@@ -138,15 +142,15 @@
       position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; bottom: 0;
     }
 
-    .footer-settings { display: flex; justify-content: center; margin-top: 8px; }
+    .footer-settings { display: flex; justify-content: center; margin-top: 2px; }
     .footer-settings button {
-      font-size: 0.88rem; color: var(--muted); background: rgba(255,255,255,0.06);
-      border-color: rgba(255,255,255,0.14); padding: 8px 16px;
+      font-size: 0.82rem; color: var(--muted); padding: 6px 14px; border-radius: 999px;
     }
 
     .dock {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30;
       max-width: 780px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      border-radius: 26px;
     }
     .dock-top { display: flex; align-items: center; gap: 10px; }
     .dock-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,0.1); }
@@ -154,8 +158,26 @@
     .dock-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dock-status { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    .dock-scrubber { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+    .dock-time { font-size: 0.74rem; color: var(--muted); min-width: 40px; font-variant-numeric: tabular-nums; text-align: center; }
+    .scrubber-range {
+      flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24); border: none; padding: 0; cursor: pointer;
+    }
+    .scrubber-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 2px solid rgba(255, 255, 255, 0.9); cursor: pointer;
+    }
+
+    #autoplayBtn.is-on { border-color: rgba(52, 199, 89, 0.8); background: rgba(52, 199, 89, 0.24); }
+
+    .pagination {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 6px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+
     .status-bar {
-      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.55); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.34); border: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem;
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--warn); }
@@ -168,475 +190,822 @@
     .error-banner.show { display: block; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.76); backdrop-filter: blur(8px);
+      position: fixed; inset: 0; background: rgba(2,6,23,0.55); backdrop-filter: blur(14px);
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 540px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 90dvh; overflow-y: auto; }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; }
-    .field input { background: rgba(15,23,42,0.65); }
+    .field input { background: rgba(15,23,42,0.38); }
 
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.45); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.28); border: 1px solid var(--border);
     }
     .toggle-row small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
 
-    .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+    /* macOS System Settings switch */
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
-      position: absolute; inset: 0; border-radius: 999px; background: rgba(148,163,184,0.35);
-      transition: 0.2s; cursor: pointer;
-    }
-    .slider::before {
-      content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
-      border-radius: 50%; background: #fff; transition: 0.2s;
-    }
-    .switch input:checked + .slider { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); }
-    .switch input:checked + .slider::before { transform: translateX(20px); }
-
-    .history-box { display: flex; flex-direction: column; gap: 8px; }
-    .history-item {
-      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.5); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;
-    }
-    .history-item.blocked { border-color: rgba(239,68,68,0.65); background: rgba(127,29,29,0.28); }
-    .history-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .history-link { color: var(--accent-a); word-break: break-all; font-size: 0.76rem; }
-    .history-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .pill-blocked {
-      background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.6);
-      color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-    }
-
-    @media (orientation: landscape) and (max-height: 540px) {
-      body { padding: 10px 14px 104px; }
-      header.glass { padding: 8px 14px; }
-      .brand-logo { width: 38px; height: 38px; }
-      .search-box input { padding: 10px 14px; font-size: 1rem; }
-      .search-box button { padding: 10px 16px; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-    }
-
-    .pagination {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      margin-top: 6px; margin-bottom: 18px; flex-wrap: wrap;
-    }
-    .page-btn.active {
-      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
-      border: none; color: #fff;
-    }
-
-    .dock-scrubber {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 2px;
-    }
-    .dock-time {
-      font-size: 0.74rem;
-      color: var(--muted);
-      min-width: 40px;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-    }
-    .scrubber-range {
-      flex: 1;
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-    .scrubber-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
-      border: 2px solid #fff;
-      cursor: pointer;
-    }
-    #autoplayBtn.is-on {
-      background: rgba(34, 197, 94, 0.28);
-      border-color: var(--ok);
-      color: #dcfce7;
-    }
-
-    .view-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-    }
-    .view-toolbar small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.76rem;
-      margin-top: 2px;
-    }
-
-    /* Apple Liquid Glass + 3D tactile elevation */
-    :root {
-      --glass: rgba(255, 255, 255, 0.10);
-      --glass-strong: rgba(255, 255, 255, 0.16);
-      --border: rgba(255, 255, 255, 0.28);
-    }
-
-    body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(125, 211, 252, 0.34), transparent 44%),
-        radial-gradient(circle at 88% 16%, rgba(192, 132, 252, 0.34), transparent 46%),
-        radial-gradient(circle at 50% 92%, rgba(56, 189, 248, 0.18), transparent 52%),
-        linear-gradient(160deg, #070b18, #141236 55%, #0c162d);
-    }
-
-    .glass {
-      position: relative;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05));
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.45),
-        0 14px 34px rgba(2, 6, 23, 0.48),
-        0 2px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .glass::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 36%);
-      opacity: 0.7;
-    }
-
-    .search-box {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.48),
-        0 12px 28px rgba(2, 6, 23, 0.45);
-    }
-
-    .search-box input {
-      background: rgba(9, 15, 34, 0.58);
-      box-shadow: inset 0 2px 6px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    button {
-      position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
-        inset 0 -2px 0 rgba(15, 23, 42, 0.42),
-        0 6px 14px rgba(2, 6, 23, 0.36);
-      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease, background 0.2s ease;
-    }
-
-    button:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12));
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.65),
-        inset 0 -2px 0 rgba(15, 23, 42, 0.42),
-        0 9px 18px rgba(2, 6, 23, 0.45);
-    }
-
-    button:active {
-      transform: translateY(2px) scale(0.97);
-      box-shadow:
-        inset 0 2px 6px rgba(2, 6, 23, 0.5),
-        0 2px 6px rgba(2, 6, 23, 0.3);
-    }
-
-    button.primary,
-    .tabs button.active,
-    .page-btn.active {
-      background: linear-gradient(180deg, rgba(125, 211, 252, 0.92), rgba(56, 189, 248, 0.78) 45%, rgba(168, 85, 247, 0.88));
-      border: 1px solid rgba(255, 255, 255, 0.52);
-      color: #fff;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.75),
-        inset 0 -2px 0 rgba(30, 27, 75, 0.55),
-        0 10px 22px rgba(56, 189, 248, 0.28);
-    }
-
-    button.ghost {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(2, 6, 23, 0.24);
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.42);
-    }
-
-    .slider {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.75), rgba(148, 163, 184, 0.35));
-      box-shadow: inset 0 2px 5px rgba(2, 6, 23, 0.65), 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-
-    .slider::before {
-      box-shadow: 0 3px 8px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    .dock {
-      border-radius: 26px;
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.55),
-        0 18px 42px rgba(2, 6, 23, 0.65);
-    }
-
-    /* Extra Apple Liquid Glass transparency for menus, cards, modals & buttons */
-    :root {
-      --glass: rgba(255, 255, 255, 0.055);
-      --glass-strong: rgba(255, 255, 255, 0.09);
-      --border: rgba(255, 255, 255, 0.22);
-    }
-
-    .glass {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025));
-      backdrop-filter: blur(30px) saturate(195%);
-      -webkit-backdrop-filter: blur(30px) saturate(195%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.36),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.30),
-        0 12px 30px rgba(2, 6, 23, 0.34);
-    }
-
-    .glass::before {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.0) 32%);
-      opacity: 0.55;
-    }
-
-    .search-box {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
-      backdrop-filter: blur(30px) saturate(195%);
-      -webkit-backdrop-filter: blur(30px) saturate(195%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-    }
-
-    .search-box input {
-      background: rgba(9, 15, 34, 0.28);
-      box-shadow: inset 0 1px 4px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-    }
-
-    button {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.035));
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        inset 0 -1.5px 0 rgba(15, 23, 42, 0.28),
-        0 5px 12px rgba(2, 6, 23, 0.24);
-    }
-
-    button:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.06));
-    }
-
-    button.ghost {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 8px rgba(2, 6, 23, 0.16);
-    }
-
-    button.primary,
-    .tabs button.active,
-    .page-btn.active {
-      background: linear-gradient(180deg, rgba(125, 211, 252, 0.62), rgba(56, 189, 248, 0.46) 48%, rgba(168, 85, 247, 0.56));
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.62),
-        inset 0 -1.5px 0 rgba(30, 27, 75, 0.35),
-        0 8px 18px rgba(56, 189, 248, 0.20);
-    }
-
-    .modal-backdrop {
-      background: rgba(2, 6, 23, 0.46);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .status-bar,
-    .toggle-row,
-    .history-item {
-      background: rgba(15, 23, 42, 0.26);
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .field input {
-      background: rgba(15, 23, 42, 0.34);
-    }
-
-    .dock {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035));
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.46),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.35),
-        0 16px 38px rgba(2, 6, 23, 0.44);
-    }
-
-    /* macOS Liquid Glass neutral & ultra-transparent overrides */
-    body {
-      background:
-        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.14), transparent 45%),
-        radial-gradient(circle at 82% 22%, rgba(148, 163, 184, 0.16), transparent 50%),
-        linear-gradient(165deg, #1b2232, #252d40 55%, #161c2a);
-    }
-
-    .glass,
-    .search-box,
-    .dock {
-      background: rgba(255, 255, 255, 0.06) !important;
-      backdrop-filter: blur(36px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(36px) saturate(160%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.34) !important;
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.14),
-        0 14px 32px rgba(0, 0, 0, 0.28) !important;
-    }
-
-    .glass::before {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.0) 42%) !important;
-      opacity: 0.75 !important;
-    }
-
-    .search-box input {
-      background: rgba(255, 255, 255, 0.06) !important;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25) !important;
-    }
-
-    button,
-    button.primary,
-    button.ghost,
-    .tabs button.active,
-    .page-btn.active,
-    #autoplayBtn.is-on {
-      background: rgba(255, 255, 255, 0.09) !important;
-      border: 1px solid rgba(255, 255, 255, 0.38) !important;
-      color: #f8fafc !important;
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.16),
-        0 6px 14px rgba(0, 0, 0, 0.22) !important;
-    }
-
-    button:hover {
-      background: rgba(255, 255, 255, 0.16) !important;
-    }
-
-    .fav-btn.is-fav, #dockFavBtn.is-fav {
-      background: rgba(255, 255, 255, 0.22) !important;
-      border-color: rgba(255, 255, 255, 0.65) !important;
-      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.75), 0 0 12px rgba(255, 255, 255, 0.22) !important;
-    }
-
-    .dislike-btn.is-disliked, #dockDislikeBtn.is-disliked {
-      background: rgba(255, 255, 255, 0.18) !important;
-      border-color: rgba(255, 255, 255, 0.55) !important;
-    }
-
-    .scrubber-range {
-      background: rgba(255, 255, 255, 0.22) !important;
-    }
-
-    .scrubber-range::-webkit-slider-thumb {
-      background: rgba(255, 255, 255, 0.88) !important;
-      border: 2px solid rgba(255, 255, 255, 0.95) !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    .slider {
-      background: rgba(255, 255, 255, 0.14) !important;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-    }
-
-    .switch input:checked + .slider {
-      background: rgba(255, 255, 255, 0.36) !important;
-    }
-
-    .footer-settings {
-      margin-top: 2px !important;
-    }
-
-    .footer-settings button {
-      padding: 6px 14px !important;
-      font-size: 0.82rem !important;
-      border-radius: 999px !important;
-    }
-
-    .status-bar,
-    .toggle-row,
-    .history-item,
-    .field input,
-    .modal-backdrop {
-      background: rgba(255, 255, 255, 0.05) !important;
-      backdrop-filter: blur(28px) saturate(150%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
-    }
-
-    /* macOS System Settings GUI typography & toggles */
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, Segoe UI, Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: rgba(120, 120, 128, 0.42) !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+      position: absolute; inset: 0; border-radius: 999px;
+      background: rgba(120, 120, 128, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
       transition: background-color 0.2s ease, border-color 0.2s ease;
       cursor: pointer;
     }
     .slider::before {
-      content: "";
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      left: 1.5px;
-      top: 1.5px;
-      border-radius: 50%;
-      background: #ffffff !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(0, 0, 0, 0.08) !important;
+      content: ""; position: absolute; width: 20px; height: 20px; left: 1.5px; top: 1.5px;
+      border-radius: 50%; background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
     .switch input:checked + .slider {
-      background: #34c759 !important;
-      border-color: rgba(52, 199, 89, 0.65) !important;
+      background: #34c759;
+      border-color: rgba(52, 199, 89, 0.7);
     }
-    .switch input:checked + .slider::before {
-      transform: translateX(20px);
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .history-box { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.32); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;
+    }
+    .history-item.blocked { border-color: rgba(239,68,68,0.65); background: rgba(127, 29, 29, 0.32); }
+    .history-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .history-link { color: #93c5fd; word-break: break-all; font-size: 0.76rem; }
+    .pill-blocked {
+      background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.6);
+      color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
   </style>
 </head>
 <body>
-  <!-- ... rest of markup unchanged ... -->
+  <div class="app">
+    <header class="glass">
+      <div class="brand">
+        <img
+          id="brandLogo"
+          class="brand-logo"
+          src="./logo.png"
+          alt="Soundtube logo"
+          onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%2334c759%22/><polygon points=%2224,18 48,32 24,46%22 fill=%22white%22/></svg>'"
+        />
+        <div style="min-width:0">
+          <h1>Soundtube</h1>
+          <div id="lastPlayed" class="sub">Apasă pe o poveste ca să o asculți</div>
+        </div>
+      </div>
+    </header>
+
+    <form id="searchForm" class="search-box">
+      <input id="searchInput" type="search" placeholder="Caută povești sau cântece..." autocomplete="off" />
+      <button type="submit">🔍 Caută</button>
+    </form>
+
+    <div class="tabs">
+      <button id="tabDiscover" class="active" type="button">Povești</button>
+      <button id="tabFavorites" type="button">Favorite (0)</button>
+    </div>
+
+    <div class="glass view-toolbar">
+      <div>
+        <strong>Ce ascult …</strong>
+        <small id="viewFilterHint">Ascult tot...</small>
+      </div>
+      <label class="switch">
+        <input id="viewAllToggle" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <section id="resultsGrid" class="grid"></section>
+    <nav id="paginationBar" class="pagination" aria-label="Paginare rezultate"></nav>
+  </div>
+
+  <div class="hidden-player-engine" aria-hidden="true">
+    <div id="ytPlayer"></div>
+  </div>
+
+  <div class="glass dock">
+    <div class="dock-top">
+      <img id="dockThumb" class="dock-thumb" src="./logo.png" alt="" />
+      <div class="dock-info">
+        <div id="dockTitle" class="dock-title">Alege o poveste</div>
+        <div id="dockStatus" class="dock-status">Pregătit</div>
+      </div>
+      <div class="row">
+        <button id="prevBtn" type="button" aria-label="Anterior">⏮</button>
+        <button id="playPauseBtn" type="button" aria-label="Play/Pauză">▶</button>
+        <button id="nextBtn" type="button" aria-label="Următor">⏭</button>
+        <button id="autoplayBtn" type="button" aria-pressed="true" title="Autoplay">Auto: ON</button>
+        <button id="dockFavBtn" type="button" aria-label="Favorit">♡</button>
+        <button id="dockDislikeBtn" class="dislike-btn" type="button" aria-label="Dislike">👎</button>
+      </div>
+    </div>
+    <div class="dock-scrubber">
+      <span id="currentTimeLabel" class="dock-time">0:00</span>
+      <input id="seekBar" class="scrubber-range" type="range" min="0" max="100" value="0" step="1" aria-label="Derulare" />
+      <span id="durationLabel" class="dock-time">0:00</span>
+    </div>
+    <div class="footer-settings">
+      <button id="openSettingsBtn" type="button">⚙️ Setări (părinți)</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="glass modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Setări părinți — Soundtube</strong>
+        <button id="closeSettingsBtn" class="ghost" type="button">✕</button>
+      </div>
+
+      <div id="pinGate">
+        <div class="field">
+          <label for="pinInput">Introdu PIN-ul parental</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
+        </div>
+        <button id="unlockBtn" type="button" style="width:100%;margin-top:8px">Deblochează</button>
+      </div>
+
+      <div id="settingsBody" style="display:none;flex-direction:column;gap:12px">
+        <div class="status-bar">
+          <div><span id="modeDot" class="dot"></span><span id="modeLabel">Mod local / demo</span></div>
+          <div id="kidsFilterBadge" style="color:var(--muted)">Sub 10 ani: ON</div>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="field">
+          <label for="apiKeySuffixInput">YouTube Data API v3 Key (prefix implicit + ultimele 2 caractere)</label>
+          <div class="row" style="gap:8px;align-items:stretch">
+            <input id="apiKeyPrefixInput" type="text" readonly value="AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_" style="flex:1;min-width:190px;opacity:0.85;cursor:default" />
+            <input id="apiKeySuffixInput" type="text" maxlength="2" placeholder="XX" autocomplete="off" style="width:76px;text-align:center;font-weight:700;letter-spacing:2px;text-transform:uppercase" />
+          </div>
+          <small id="apiKeyPreview" style="color:var(--muted);font-size:0.74rem"></small>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Filtru copii sub 10 ani</strong>
+            <small>Activează safeSearch=strict și ascunde clipurile marcate restricționat/18+.</small>
+          </div>
+          <label class="switch">
+            <input id="under10Toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Afișează clipuri demo la pornire</strong>
+            <small>Implicit oprit: la deschidere rămâne doar căutarea și Favoritele.</small>
+          </div>
+          <label class="switch">
+            <input id="showDemoToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="searchLimitInput">Număr rezultate „ascultabile” la căutare (1–30)</label>
+          <input id="searchLimitInput" type="number" min="1" max="30" step="1" placeholder="24" />
+        </div>
+
+        <div class="field">
+          <label for="newPinInput">Schimbă PIN-ul parental (opțional, 4–8 cifre)</label>
+          <div class="row" style="gap:8px">
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nou" style="flex:1;min-width:120px" />
+            <input id="confirmPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmă PIN-ul" style="flex:1;min-width:120px" />
+          </div>
+          <small id="pinFeedback" style="color:var(--muted);font-size:0.76rem"></small>
+        </div>
+
+        <div class="row" style="justify-content:flex-end">
+          <button id="clearKeyBtn" class="ghost" type="button">Șterge cheia</button>
+          <button id="saveSettingsBtn" type="button">Salvează</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0" />
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Jurnal link-uri (7 zile + Dislike permanent)</strong>
+          <button id="clearHistoryBtn" class="ghost" type="button" style="padding:6px 10px;font-size:0.78rem">Golește jurnalul</button>
+        </div>
+        <div id="historyList" class="history-box"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // pruneHistory() keeps disliked items permanently; searchYouTube() paginates until targetCount playable items are collected
+    (() => {
+      const STORAGE_KEYS = {
+        apiKey: "soundtube_v4_api_key",
+        apiKeySuffix: "soundtube_v12_api_key_suffix",
+        favorites: "soundtube_v4_favorites",
+        dislikes: "soundtube_v7_dislikes",
+        history: "soundtube_v7_history",
+        lastPlayed: "soundtube_v4_last_played",
+        under10: "soundtube_v4_under_10",
+        showDemo: "soundtube_v7_show_demo",
+        lastQuery: "soundtube_v8_last_query",
+        lastResults: "soundtube_v8_last_results",
+        currentPage: "soundtube_v8_current_page",
+        pin: "soundtube_v9_pin",
+        autoplay: "soundtube_v10_autoplay",
+        searchLimit: "soundtube_v11_search_limit",
+        viewAll: "soundtube_v11_view_all"
+      };
+      const DEFAULT_PIN = "1234";
+      const DEFAULT_API_KEY_PREFIX = "AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_";
+      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+      const PER_PAGE = 6;
+
+      const DEMO_ITEMS = [
+        { id: "jfKfPfyJRdk", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "Audio" },
+        { id: "aqz-KE-bpKQ", title: "Big Buck Bunny - Poveste animată scurtă", channel: "Blender", ratingNote: "Audio" },
+        { id: "2OEL4P1Rz04", title: "Muzică liniștitoare pentru somn și lectură", channel: "Soothing Relaxation", ratingNote: "Audio" }
+      ];
+
+      function normalizeId(raw) {
+        const s = String(raw || "").trim();
+        const m = s.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+        if (m) return m[1];
+        return /^[a-zA-Z0-9_-]{11}$/.test(s) ? s : s;
+      }
+
+      function loadArray(key) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function getDislikedIdSet() {
+        const raw = loadArray(STORAGE_KEYS.dislikes);
+        return new Set(raw.map(d => normalizeId(d.id)));
+      }
+
+      function pruneHistory(list) {
+        const cutoff = Date.now() - SEVEN_DAYS_MS;
+        const dislikedSet = getDislikedIdSet();
+        return (Array.isArray(list) ? list : []).filter(entry => {
+          const nid = normalizeId(entry.id);
+          if (dislikedSet.has(nid)) return true;
+          return Number(entry.openedAt || 0) >= cutoff;
+        });
+      }
+
+      const initialShowDemo = localStorage.getItem(STORAGE_KEYS.showDemo) === "true";
+      const initialDislikes = loadArray(STORAGE_KEYS.dislikes).map(d => ({ ...d, id: normalizeId(d.id) }));
+      const initialFavorites = loadArray(STORAGE_KEYS.favorites).map(f => ({ ...f, id: normalizeId(f.id) }));
+      const initialHistory = pruneHistory(loadArray(STORAGE_KEYS.history)).map(h => ({ ...h, id: normalizeId(h.id) }));
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(initialHistory));
+
+      const state = {
+        apiKeySuffix: (localStorage.getItem(STORAGE_KEYS.apiKeySuffix) || "").trim().slice(0, 2),
+        apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || DEFAULT_API_KEY_PREFIX,
+        favorites: initialFavorites,
+        dislikes: initialDislikes,
+        history: initialHistory,
+        lastPlayed: (() => {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"); } catch (_) { return null; }
+        })(),
+        under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
+        showDemo: initialShowDemo,
+        lastQuery: localStorage.getItem(STORAGE_KEYS.lastQuery) || "",
+        currentPage: Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.currentPage) || "1")),
+        activeTab: "discover",
+        items: (() => {
+          const saved = loadArray(STORAGE_KEYS.lastResults).filter(i => !initialDislikes.some(d => d.id === i.id));
+          if (saved.length) return saved;
+          return initialShowDemo ? DEMO_ITEMS.filter(i => !initialDislikes.some(d => d.id === i.id)) : [];
+        })(),
+        currentIndex: 0,
+        player: null,
+        playerReady: false,
+        keepAliveAudio: null,
+        autoplay: localStorage.getItem(STORAGE_KEYS.autoplay) !== "false",
+        isSeeking: false,
+        progressTimer: null,
+        searchLimit: Math.min(30, Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.searchLimit) || "24"))),
+        viewAll: localStorage.getItem(STORAGE_KEYS.viewAll) !== "false"
+      };
+
+      const els = {
+        lastPlayed: document.getElementById("lastPlayed"),
+        modeDot: document.getElementById("modeDot"),
+        modeLabel: document.getElementById("modeLabel"),
+        kidsFilterBadge: document.getElementById("kidsFilterBadge"),
+        errorBanner: document.getElementById("errorBanner"),
+        searchForm: document.getElementById("searchForm"),
+        searchInput: document.getElementById("searchInput"),
+        tabDiscover: document.getElementById("tabDiscover"),
+        tabFavorites: document.getElementById("tabFavorites"),
+        resultsGrid: document.getElementById("resultsGrid"),
+        paginationBar: document.getElementById("paginationBar"),
+        dockThumb: document.getElementById("dockThumb"),
+        dockTitle: document.getElementById("dockTitle"),
+        dockStatus: document.getElementById("dockStatus"),
+        prevBtn: document.getElementById("prevBtn"),
+        playPauseBtn: document.getElementById("playPauseBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        dockFavBtn: document.getElementById("dockFavBtn"),
+        dockDislikeBtn: document.getElementById("dockDislikeBtn"),
+        autoplayBtn: document.getElementById("autoplayBtn"),
+        seekBar: document.getElementById("seekBar"),
+        currentTimeLabel: document.getElementById("currentTimeLabel"),
+        durationLabel: document.getElementById("durationLabel"),
+        viewAllToggle: document.getElementById("viewAllToggle"),
+        viewFilterHint: document.getElementById("viewFilterHint"),
+        searchLimitInput: document.getElementById("searchLimitInput"),
+        settingsModal: document.getElementById("settingsModal"),
+        openSettingsBtn: document.getElementById("openSettingsBtn"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        pinGate: document.getElementById("pinGate"),
+        pinInput: document.getElementById("pinInput"),
+        unlockBtn: document.getElementById("unlockBtn"),
+        settingsBody: document.getElementById("settingsBody"),
+        apiKeyPrefixInput: document.getElementById("apiKeyPrefixInput"),
+        apiKeySuffixInput: document.getElementById("apiKeySuffixInput"),
+        apiKeyPreview: document.getElementById("apiKeyPreview"),
+        under10Toggle: document.getElementById("under10Toggle"),
+        showDemoToggle: document.getElementById("showDemoToggle"),
+        clearKeyBtn: document.getElementById("clearKeyBtn"),
+        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+        newPinInput: document.getElementById("newPinInput"),
+        confirmPinInput: document.getElementById("confirmPinInput"),
+        pinFeedback: document.getElementById("pinFeedback"),
+        clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+        historyList: document.getElementById("historyList")
+      };
+
+      function getEffectiveApiKey() {
+        const suffix = (state.apiKeySuffix || "").trim().slice(0, 2);
+        if (suffix.length === 2) return DEFAULT_API_KEY_PREFIX + suffix;
+        const raw = (state.apiKey || "").trim();
+        if (raw && raw !== DEFAULT_API_KEY_PREFIX && raw.length >= 20) return raw;
+        return "";
+      }
+
+      function updateApiKeyPreview() {
+        const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
+        els.apiKeyPreview.textContent = suffix.length === 2
+          ? "Cheie completă configurată (39 caractere)."
+          : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
+      }
+
+      function isDisliked(id) {
+        const nid = normalizeId(id);
+        return state.dislikes.some(d => normalizeId(d.id) === nid);
+      }
+
+      function isFavorite(id) {
+        const nid = normalizeId(id);
+        return state.favorites.some(f => normalizeId(f.id) === nid);
+      }
+
+      function isInRecentHistory(id) {
+        const nid = normalizeId(id);
+        state.history = pruneHistory(state.history);
+        return state.history.some(h => normalizeId(h.id) === nid);
+      }
+
+      function getFilteredList(sourceList) {
+        const base = (Array.isArray(sourceList) ? sourceList : []).filter(x => !isDisliked(x.id));
+        if (state.activeTab === "favorites") return base;
+        if (state.viewAll) return base;
+        return base.filter(item => !isInRecentHistory(item.id));
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          els.errorBanner.classList.remove("show");
+          els.errorBanner.textContent = "";
+          return;
+        }
+        els.errorBanner.textContent = msg;
+        els.errorBanner.classList.add("show");
+      }
+
+      function recordHistory(item) {
+        const nid = normalizeId(item.id);
+        state.history = pruneHistory(state.history);
+        const entry = {
+          id: nid,
+          title: item.title || nid,
+          channel: item.channel || "YouTube",
+          url: `https://youtu.be/${nid}`,
+          openedAt: Date.now()
+        };
+        state.history = [entry, ...state.history.filter(h => normalizeId(h.id) !== nid)].slice(0, 300);
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+        if (els.settingsBody.style.display === "flex") renderHistory();
+      }
+
+      function syncUI() {
+        const hasKey = Boolean(getEffectiveApiKey());
+        els.modeDot.className = "dot " + (hasKey ? "ok" : "");
+        els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
+        els.kidsFilterBadge.textContent = state.under10 ? "Sub 10 ani: ON" : "Sub 10 ani: OFF";
+
+        const visibleFavs = state.favorites.filter(f => !isDisliked(f.id));
+        els.tabFavorites.textContent = `Favorite (${visibleFavs.length})`;
+
+        els.lastPlayed.textContent = state.lastPlayed
+          ? `Ultima poveste: ${state.lastPlayed.title}`
+          : "Apasă pe o poveste ca să o asculți";
+
+        els.autoplayBtn.textContent = state.autoplay ? "Auto: ON" : "Auto: OFF";
+        els.autoplayBtn.setAttribute("aria-pressed", String(state.autoplay));
+        els.autoplayBtn.classList.toggle("is-on", state.autoplay);
+
+        els.viewAllToggle.checked = state.viewAll;
+        els.viewFilterHint.textContent = state.viewAll ? "Ascult tot..." : "Ce nu am ascultat încă…";
+
+        const current = state.items[state.currentIndex];
+        if (current) {
+          const nid = normalizeId(current.id);
+          els.dockTitle.textContent = current.title;
+          els.dockThumb.src = `https://i.ytimg.com/vi/${nid}/hqdefault.jpg`;
+          const fav = isFavorite(nid);
+          const dis = isDisliked(nid);
+          els.dockFavBtn.textContent = fav ? "♥" : "♡";
+          els.dockFavBtn.classList.toggle("is-fav", fav);
+          els.dockDislikeBtn.classList.toggle("is-disliked", dis);
+        } else {
+          els.dockTitle.textContent = "Alege o poveste";
+          els.dockThumb.src = "./logo.png";
+          els.dockFavBtn.textContent = "♡";
+          els.dockFavBtn.classList.remove("is-fav");
+          els.dockDislikeBtn.classList.remove("is-disliked");
+        }
+      }
+
+      function renderPagination(totalItems) {
+        els.paginationBar.innerHTML = "";
+        if (state.activeTab === "favorites" || totalItems <= PER_PAGE) return;
+        const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
+        if (state.currentPage > totalPages) state.currentPage = 1;
+        for (let p = 1; p <= totalPages; p++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "page-btn" + (p === state.currentPage ? " active" : "");
+          btn.textContent = `Pagina ${p}`;
+          btn.addEventListener("click", () => {
+            state.currentPage = p;
+            localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
+            renderGrid();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          els.paginationBar.appendChild(btn);
+        }
+      }
+
+      function renderGrid() {
+        const fullList = getFilteredList(state.activeTab === "favorites" ? state.favorites : state.items);
+        const startIdx = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
+        const list = state.activeTab === "favorites" ? fullList : fullList.slice(startIdx, startIdx + PER_PAGE);
+        els.tabDiscover.classList.toggle("active", state.activeTab === "discover");
+        els.tabFavorites.classList.toggle("active", state.activeTab === "favorites");
+
+        els.resultsGrid.innerHTML = "";
+        if (!list.length) {
+          els.resultsGrid.innerHTML = `<div class="glass card"><div class="card-title">${
+            state.activeTab === "favorites"
+              ? "Nu ai povești la Favorite încă."
+              : "Caută o poveste sau lipește un link (sau activează clipurile demo din Setări)."
+          }</div></div>`;
+          renderPagination(0);
+          return;
+        }
+
+        const activeId = normalizeId(state.items[state.currentIndex]?.id);
+        list.forEach((item, idx) => {
+          const nid = normalizeId(item.id);
+          const fav = isFavorite(nid);
+          const card = document.createElement("article");
+          card.className = "glass card" + (nid === activeId ? " active-card" : "");
+          card.innerHTML = `
+            <div class="thumb-wrap" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/${nid}/hqdefault.jpg" alt="${item.title}" loading="lazy" />
+              <span class="badge">${item.ratingNote || "Audio"}</span>
+            </div>
+            <div class="card-footer">
+              <div class="card-info">
+                <div class="card-title">${item.title}</div>
+                <div class="card-meta">${item.channel || "YouTube"}</div>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button">${fav ? "♥" : "♡"}</button>
+                <button class="icon-btn dislike-btn" type="button">👎</button>
+              </div>
+            </div>
+          `;
+          const playThis = () => {
+            const offset = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
+            const chosen = fullList[offset + idx];
+            if (!chosen || isDisliked(chosen.id)) return;
+            if (state.activeTab === "favorites") state.items = [...fullList];
+            const realIdx = state.items.findIndex(x => normalizeId(x.id) === normalizeId(chosen.id));
+            playIndex(realIdx >= 0 ? realIdx : 0);
+          };
+          card.querySelector(".thumb-wrap").addEventListener("click", playThis);
+          card.querySelector(".card-info").addEventListener("click", playThis);
+          card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(item));
+          card.querySelector(".dislike-btn").addEventListener("click", () => toggleDislike(item));
+          els.resultsGrid.appendChild(card);
+        });
+        renderPagination(fullList.length);
+      }
+
+      function renderHistory() {
+        state.history = pruneHistory(state.history);
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+        els.historyList.innerHTML = "";
+        if (!state.history.length) {
+          els.historyList.innerHTML = `<div class="history-item">Niciun link în jurnal.</div>`;
+          return;
+        }
+        state.history.forEach(entry => {
+          const nid = normalizeId(entry.id);
+          const blocked = isDisliked(nid);
+          const dateStr = new Date(entry.openedAt).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" });
+          const row = document.createElement("div");
+          row.className = "history-item" + (blocked ? " blocked" : "");
+          row.innerHTML = `
+            <div class="history-top">
+              <div>
+                <strong>${entry.title}</strong>
+                <div class="history-link">${entry.url || `https://youtu.be/${nid}`}</div>
+              </div>
+              ${blocked ? `<span class="pill-blocked">Dislike (permanent)</span>` : `<span style="color:var(--muted);font-size:0.74rem">${dateStr}</span>`}
+            </div>
+            ${blocked ? `<div><button type="button" class="unblock-btn" style="padding:6px 10px;font-size:0.78rem">Scoate Dislike</button></div>` : ""}
+          `;
+          const unbtn = row.querySelector(".unblock-btn");
+          if (unbtn) unbtn.addEventListener("click", () => toggleDislike({ id: nid, title: entry.title, channel: entry.channel }));
+          els.historyList.appendChild(row);
+        });
+      }
+
+      function toggleFavorite(item) {
+        const nid = normalizeId(item.id);
+        if (isDisliked(nid)) return;
+        const idx = state.favorites.findIndex(f => normalizeId(f.id) === nid);
+        if (idx >= 0) state.favorites.splice(idx, 1);
+        else state.favorites.unshift({ id: nid, title: item.title, channel: item.channel || "YouTube" });
+        localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+        syncUI();
+        renderGrid();
+      }
+
+      function toggleDislike(item) {
+        const nid = normalizeId(item.id);
+        const idx = state.dislikes.findIndex(d => normalizeId(d.id) === nid);
+        if (idx >= 0) {
+          state.dislikes.splice(idx, 1);
+        } else {
+          state.dislikes.unshift({ id: nid, title: item.title || nid, channel: item.channel || "YouTube", blockedAt: Date.now() });
+          state.favorites = state.favorites.filter(f => normalizeId(f.id) !== nid);
+          localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+          recordHistory({ ...item, id: nid });
+        }
+        localStorage.setItem(STORAGE_KEYS.dislikes, JSON.stringify(state.dislikes));
+        state.items = state.items.filter(x => !isDisliked(x.id));
+        if (state.currentIndex >= state.items.length) state.currentIndex = 0;
+        syncUI();
+        renderGrid();
+        if (els.settingsBody.style.display === "flex") renderHistory();
+      }
+
+      function isAllowedUnder10(item, contentRating = {}) {
+        if (!state.under10) return true;
+        const text = `${item.title || ""} ${item.channel || ""} ${item.description || ""}`.toLowerCase();
+        const blocked = ["18+", "nsfw", "adult", "explicit", "horror", "creepy", "gore", "uncensored"];
+        if (blocked.some(t => text.includes(t))) return false;
+        if (contentRating.ytRating === "ytAgeRestricted") return false;
+        return true;
+      }
+
+      async function searchYouTube(query) {
+        showError("");
+        const activeApiKey = getEffectiveApiKey();
+        const targetCount = Math.max(1, Number(state.searchLimit || 24));
+        if (!activeApiKey) {
+          const q = query.toLowerCase();
+          state.items = DEMO_ITEMS.filter(i => !isDisliked(i.id) && (i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q)));
+          state.currentPage = 1;
+          renderGrid();
+          return;
+        }
+
+        const collected = [];
+        const seenIds = new Set();
+        let pageToken = "";
+        let pagesFetched = 0;
+
+        while (collected.length < targetCount && pagesFetched < 5) {
+          const params = new URLSearchParams({
+            part: "snippet", type: "video", maxResults: "50", q: query, key: activeApiKey
+          });
+          if (pageToken) params.set("pageToken", pageToken);
+          if (state.under10) {
+            params.set("safeSearch", "strict");
+            params.set("videoEmbeddable", "true");
+          }
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
+          const data = await res.json();
+          if (!res.ok) {
+            showError(data?.error?.message || "Eroare la căutarea pe YouTube API.");
+            return;
+          }
+          const batchRaw = (data.items || []).map(it => ({
+            id: normalizeId(it.id?.videoId),
+            title: it.snippet?.title || "Poveste",
+            channel: it.snippet?.channelTitle || "Canal",
+            description: it.snippet?.description || ""
+          })).filter(x => x.id && !seenIds.has(x.id));
+          batchRaw.forEach(x => seenIds.add(x.id));
+
+          let ratingsMap = {};
+          if (state.under10 && batchRaw.length) {
+            try {
+              const vParams = new URLSearchParams({ part: "contentDetails", id: batchRaw.map(x => x.id).join(","), key: activeApiKey });
+              const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?${vParams.toString()}`);
+              const vData = await vRes.json();
+              (vData.items || []).forEach(v => { ratingsMap[normalizeId(v.id)] = v.contentDetails?.contentRating || {}; });
+            } catch (_) {}
+          }
+
+          const filtered = batchRaw
+            .filter(x => !isDisliked(x.id))
+            .filter(item => isAllowedUnder10(item, ratingsMap[item.id]))
+            .filter(item => state.viewAll || !isInRecentHistory(item.id))
+            .map(item => ({ ...item, ratingNote: state.under10 ? "Filtru <10 ani" : "Standard" }));
+
+          for (const item of filtered) {
+            if (collected.length >= targetCount) break;
+            collected.push(item);
+          }
+          pageToken = data.nextPageToken || "";
+          pagesFetched += 1;
+          if (!pageToken) break;
+        }
+
+        state.items = collected;
+        state.lastQuery = query;
+        state.currentPage = 1;
+        localStorage.setItem(STORAGE_KEYS.lastQuery, query);
+        localStorage.setItem(STORAGE_KEYS.currentPage, "1");
+        localStorage.setItem(STORAGE_KEYS.lastResults, JSON.stringify(state.items.slice(0, targetCount)));
+        state.activeTab = "discover";
+        syncUI();
+        renderGrid();
+      }
+
+      function playIndex(idx) {
+        if (!state.items.length) return;
+        state.currentIndex = (idx + state.items.length) % state.items.length;
+        const item = state.items[state.currentIndex];
+        const nid = normalizeId(item.id);
+        recordHistory({ ...item, id: nid });
+        if (isDisliked(nid)) {
+          showError("Acest clip este marcat cu Dislike.");
+          return;
+        }
+        state.lastPlayed = { id: nid, title: item.title };
+        localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
+        syncUI();
+        renderGrid();
+        els.dockStatus.textContent = "Se încarcă...";
+        if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
+          state.player.loadVideoById(nid);
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
+        state.player = new YT.Player("ytPlayer", {
+          height: "1", width: "1", videoId: "jfKfPfyJRdk",
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...(origin ? { origin } : {}) },
+          events: {
+            onReady: () => {
+              state.playerReady = true;
+              els.dockStatus.textContent = "Pregătit";
+              setInterval(() => {
+                if (!state.player || state.isSeeking) return;
+                const cur = Number(state.player.getCurrentTime?.() || 0);
+                const dur = Number(state.player.getDuration?.() || 0);
+                if (dur > 0) {
+                  els.seekBar.max = String(Math.floor(dur));
+                  els.seekBar.value = String(Math.floor(cur));
+                  els.currentTimeLabel.textContent = `${Math.floor(cur / 60)}:${String(Math.floor(cur % 60)).padStart(2, "0")}`;
+                  els.durationLabel.textContent = `${Math.floor(dur / 60)}:${String(Math.floor(dur % 60)).padStart(2, "0")}`;
+                }
+              }, 500);
+            },
+            onStateChange: (ev) => {
+              if (ev.data === YT.PlayerState.PLAYING) {
+                els.playPauseBtn.textContent = "❚❚";
+                els.dockStatus.textContent = "Se redă...";
+              } else if (ev.data === YT.PlayerState.PAUSED) {
+                els.playPauseBtn.textContent = "▶";
+                els.dockStatus.textContent = "Pauză";
+              } else if (ev.data === YT.PlayerState.ENDED && state.autoplay) {
+                playIndex(state.currentIndex + 1);
+              }
+            }
+          }
+        });
+      };
+
+      const ytTag = document.createElement("script");
+      ytTag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(ytTag);
+
+      els.searchForm.addEventListener("submit", e => { e.preventDefault(); const q = els.searchInput.value.trim(); if (q) searchYouTube(q); });
+      els.tabDiscover.addEventListener("click", () => { state.activeTab = "discover"; renderGrid(); });
+      els.tabFavorites.addEventListener("click", () => { state.activeTab = "favorites"; renderGrid(); });
+      els.prevBtn.addEventListener("click", () => playIndex(state.currentIndex - 1));
+      els.nextBtn.addEventListener("click", () => playIndex(state.currentIndex + 1));
+      els.dockFavBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleFavorite(cur); });
+      els.dockDislikeBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleDislike(cur); });
+      els.autoplayBtn.addEventListener("click", () => { state.autoplay = !state.autoplay; localStorage.setItem(STORAGE_KEYS.autoplay, String(state.autoplay)); syncUI(); });
+      els.viewAllToggle.addEventListener("change", () => { state.viewAll = els.viewAllToggle.checked; localStorage.setItem(STORAGE_KEYS.viewAll, String(state.viewAll)); state.currentPage = 1; syncUI(); renderGrid(); });
+      els.playPauseBtn.addEventListener("click", () => {
+        if (!state.player || !state.playerReady) { playIndex(state.currentIndex); return; }
+        if (state.player.getPlayerState?.() === YT.PlayerState.PLAYING) state.player.pauseVideo();
+        else state.player.playVideo();
+      });
+      els.seekBar.addEventListener("input", () => { state.isSeeking = true; });
+      els.seekBar.addEventListener("change", () => { state.player?.seekTo?.(Number(els.seekBar.value || 0), true); state.isSeeking = false; });
+
+      els.openSettingsBtn.addEventListener("click", () => {
+        els.pinInput.value = "";
+        els.pinGate.style.display = "block";
+        els.settingsBody.style.display = "none";
+        els.settingsModal.classList.add("open");
+      });
+      els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("open"));
+      els.unlockBtn.addEventListener("click", () => {
+        const expected = (localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN).trim();
+        if (els.pinInput.value.trim() === expected) {
+          els.apiKeySuffixInput.value = state.apiKeySuffix;
+          updateApiKeyPreview();
+          els.under10Toggle.checked = state.under10;
+          els.showDemoToggle.checked = state.showDemo;
+          els.searchLimitInput.value = String(state.searchLimit);
+          els.pinGate.style.display = "none";
+          els.settingsBody.style.display = "flex";
+          renderHistory();
+        } else {
+          els.pinInput.value = "";
+          els.pinInput.placeholder = "PIN greșit";
+        }
+      });
+      els.apiKeySuffixInput.addEventListener("input", updateApiKeyPreview);
+      els.clearKeyBtn.addEventListener("click", () => {
+        els.apiKeySuffixInput.value = "";
+        state.apiKeySuffix = "";
+        localStorage.removeItem(STORAGE_KEYS.apiKeySuffix);
+        updateApiKeyPreview();
+        syncUI();
+      });
+      els.clearHistoryBtn.addEventListener("click", () => { state.history = []; localStorage.setItem(STORAGE_KEYS.history, "[]"); renderHistory(); });
+      els.saveSettingsBtn.addEventListener("click", () => {
+        const np = els.newPinInput.value.trim();
+        const cp = els.confirmPinInput.value.trim();
+        if (np || cp) {
+          if (!/^\d{4,8}$/.test(np) || np !== cp) {
+            els.pinFeedback.textContent = "PIN invalid sau nu coincide.";
+            return;
+          }
+          localStorage.setItem(STORAGE_KEYS.pin, np);
+        }
+        state.apiKeySuffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
+        localStorage.setItem(STORAGE_KEYS.apiKeySuffix, state.apiKeySuffix);
+        state.under10 = els.under10Toggle.checked;
+        state.showDemo = els.showDemoToggle.checked;
+        state.searchLimit = Math.min(30, Math.max(1, Number(els.searchLimitInput.value || 24)));
+        localStorage.setItem(STORAGE_KEYS.under10, String(state.under10));
+        localStorage.setItem(STORAGE_KEYS.showDemo, String(state.showDemo));
+        localStorage.setItem(STORAGE_KEYS.searchLimit, String(state.searchLimit));
+        if (!els.searchInput.value.trim() && state.activeTab === "discover") {
+          state.items = state.showDemo ? DEMO_ITEMS.filter(i => !isDisliked(i.id)) : [];
+        }
+        syncUI();
+        renderGrid();
+        els.settingsModal.classList.remove("open");
+      });
+
+      if (state.lastQuery) els.searchInput.value = state.lastQuery;
+      syncUI();
+      renderGrid();
+    })();
   </script>
 </body>
 </html>
