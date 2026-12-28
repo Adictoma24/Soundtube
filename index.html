@@ -208,7 +208,7 @@
       background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.6);
       color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
-  
+
     @media (orientation: landscape) and (max-height: 540px) {
       body { padding: 10px 14px 104px; }
       header.glass { padding: 8px 14px; }
@@ -218,7 +218,6 @@
       .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
     }
 
-  
     .pagination {
       display: flex; align-items: center; justify-content: center; gap: 10px;
       margin-top: 6px; margin-bottom: 18px; flex-wrap: wrap;
@@ -228,7 +227,6 @@
       border: none; color: #fff;
     }
 
-  
     .dock-scrubber {
       display: flex;
       align-items: center;
@@ -269,7 +267,6 @@
       color: #dcfce7;
     }
 
-  
     .view-toolbar {
       display: flex;
       align-items: center;
@@ -284,7 +281,6 @@
       margin-top: 2px;
     }
 
-  
     /* Apple Liquid Glass + 3D tactile elevation */
     :root {
       --glass: rgba(255, 255, 255, 0.10);
@@ -403,7 +399,6 @@
         0 18px 42px rgba(2, 6, 23, 0.65);
     }
 
-  
     /* Extra Apple Liquid Glass transparency for menus, cards, modals & buttons */
     :root {
       --glass: rgba(255, 255, 255, 0.055);
@@ -493,7 +488,6 @@
         0 16px 38px rgba(2, 6, 23, 0.44);
     }
 
-  
     /* macOS Liquid Glass neutral & ultra-transparent overrides */
     body {
       background:
@@ -593,7 +587,6 @@
       backdrop-filter: blur(28px) saturate(150%) !important;
       -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
     }
-
   </style>
 </head>
 <body>
@@ -637,7 +630,6 @@
 
     <section id="resultsGrid" class="grid"></section>
     <nav id="paginationBar" class="pagination" aria-label="Paginare rezultate"></nav>
-
   </div>
 
   <div class="hidden-player-engine" aria-hidden="true">
@@ -803,7 +795,6 @@
       }
     }
 
-    // Implicit OPRIT (false) pentru clipurile demo la pornire
     const initialShowDemo = localStorage.getItem(STORAGE_KEYS.showDemo) === "true";
     const initialDislikes = loadArray(STORAGE_KEYS.dislikes).map(d => ({ ...d, id: normalizeId(d.id) }));
     const initialFavorites = loadArray(STORAGE_KEYS.favorites).map(f => ({ ...f, id: normalizeId(f.id) }));
@@ -897,7 +888,22 @@
       return saved || DEFAULT_PIN;
     }
 
-    
+    function getEffectiveApiKey() {
+      const suffix = (state.apiKeySuffix || "").trim().slice(0, 2);
+      if (suffix.length === 2) return DEFAULT_API_KEY_PREFIX + suffix;
+      const raw = (state.apiKey || "").trim();
+      if (raw && raw !== DEFAULT_API_KEY_PREFIX && raw.length >= 20) return raw;
+      return "";
+    }
+
+    function updateApiKeyPreview() {
+      if (!els.apiKeySuffixInput || !els.apiKeyPreview) return;
+      const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
+      els.apiKeyPreview.textContent = suffix.length === 2
+        ? "Cheie completă configurată (39 caractere)."
+        : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
+    }
+
     const PER_PAGE = 6;
 
     function updateMediaSession(item, isPlaying = true) {
@@ -927,7 +933,6 @@
       } catch (_) {}
     }
 
-    // Fallback audio loop (WAV silențios foarte scurt) pentru a ajuta păstrarea sesiunii media la lock screen pe unele browsere
     function ensureKeepAliveAudio() {
       if (state.keepAliveAudio) return state.keepAliveAudio;
       const wavDataUri = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
@@ -971,7 +976,6 @@
       }
     }
 
-    
     function isInRecentHistory(id) {
       const nid = normalizeId(id);
       state.history = pruneHistory(state.history);
@@ -1021,20 +1025,6 @@
     }
 
     function syncUI() {
-      function getEffectiveApiKey() {
-        const suffix = (state.apiKeySuffix || "").trim().slice(0, 2);
-        if (suffix.length === 2) return DEFAULT_API_KEY_PREFIX + suffix;
-        const raw = (state.apiKey || "").trim();
-        if (raw && raw !== DEFAULT_API_KEY_PREFIX && raw.length >= 20) return raw;
-        return "";
-      }
-      function updateApiKeyPreview() {
-        if (!els.apiKeySuffixInput || !els.apiKeyPreview) return;
-        const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
-        els.apiKeyPreview.textContent = suffix.length === 2
-          ? "Cheie completă configurată (39 caractere)."
-          : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
-      }
       const hasKey = Boolean(getEffectiveApiKey());
       els.modeDot.className = "dot " + (hasKey ? "ok" : "");
       els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
@@ -1062,7 +1052,7 @@
           : "Ce nu am ascultat încă…";
       }
 
-            if (current) {
+      if (current) {
         const nid = normalizeId(current.id);
         els.dockTitle.textContent = current.title;
         els.dockThumb.src = `https://i.ytimg.com/vi/${nid}/hqdefault.jpg`;
@@ -1301,7 +1291,6 @@
       });
     }
 
-    
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec) || 0));
       const m = Math.floor(s / 60);
@@ -1413,7 +1402,6 @@
     els.nextBtn.addEventListener("click", () => playIndex(state.currentIndex + 1));
     els.dockFavBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleFavorite(cur); });
 
-
     els.viewAllToggle.addEventListener("change", () => {
       state.viewAll = els.viewAllToggle.checked;
       localStorage.setItem(STORAGE_KEYS.viewAll, String(state.viewAll));
@@ -1469,7 +1457,9 @@
     els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("open"));
 
     els.unlockBtn.addEventListener("click", () => {
-      if (els.pinInput.value.trim() === getStoredPin()) {
+      const enteredPin = String(els.pinInput.value || "").trim();
+      const expectedPin = getStoredPin();
+      if (enteredPin === expectedPin || (!localStorage.getItem(STORAGE_KEYS.pin) && enteredPin === DEFAULT_PIN)) {
         if (els.apiKeyPrefixInput) els.apiKeyPrefixInput.value = DEFAULT_API_KEY_PREFIX;
         let initialSuffix = state.apiKeySuffix || "";
         if (!initialSuffix && state.apiKey.startsWith(DEFAULT_API_KEY_PREFIX)) {
