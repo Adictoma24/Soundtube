@@ -36,7 +36,7 @@
         radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.28), transparent 42%),
         radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.28), transparent 45%),
         linear-gradient(160deg, var(--bg-1), var(--bg-2));
-      padding: 14px 14px 175px;
+      padding: 14px 14px 235px;
     }
 
     .app { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
@@ -221,7 +221,7 @@
   
     .pagination {
       display: flex; align-items: center; justify-content: center; gap: 10px;
-      margin-top: 4px; flex-wrap: wrap;
+      margin-top: 6px; margin-bottom: 18px; flex-wrap: wrap;
     }
     .page-btn.active {
       background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
@@ -694,8 +694,12 @@
         <div id="errorBanner" class="error-banner"></div>
 
         <div class="field">
-          <label for="apiKeyInput">YouTube Data API v3 Key</label>
-          <input id="apiKeyInput" type="password" placeholder="AIza..." />
+          <label for="apiKeySuffixInput">YouTube Data API v3 Key (prefix implicit + ultimele 2 caractere)</label>
+          <div class="row" style="gap:8px;align-items:stretch">
+            <input id="apiKeyPrefixInput" type="text" readonly value="AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_" style="flex:1;min-width:190px;opacity:0.85;cursor:default" aria-label="Prefix cheie API" />
+            <input id="apiKeySuffixInput" type="text" maxlength="2" placeholder="XX" autocomplete="off" style="width:76px;text-align:center;font-weight:700;letter-spacing:2px;text-transform:uppercase" aria-label="Ultimele 2 caractere ale cheii API" />
+          </div>
+          <small id="apiKeyPreview" style="color:var(--muted);font-size:0.74rem"></small>
         </div>
 
         <div class="toggle-row">
@@ -753,6 +757,7 @@
   <script>
     const STORAGE_KEYS = {
       apiKey: "soundtube_v4_api_key",
+      apiKeySuffix: "soundtube_v12_api_key_suffix",
       favorites: "soundtube_v4_favorites",
       dislikes: "soundtube_v7_dislikes",
       history: "soundtube_v7_history",
@@ -768,6 +773,7 @@
       viewAll: "soundtube_v11_view_all"
     };
     const DEFAULT_PIN = "1234";
+    const DEFAULT_API_KEY_PREFIX = "AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const DEMO_ITEMS = [
@@ -805,7 +811,14 @@
     localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(initialHistory));
 
     const state = {
-      apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
+      apiKeySuffix: (localStorage.getItem(STORAGE_KEYS.apiKeySuffix) || "").trim().slice(0, 2),
+      apiKey: (() => {
+        const storedSuffix = (localStorage.getItem(STORAGE_KEYS.apiKeySuffix) || "").trim().slice(0, 2);
+        const storedFull = (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim();
+        if (storedSuffix) return DEFAULT_API_KEY_PREFIX + storedSuffix;
+        if (storedFull.startsWith(DEFAULT_API_KEY_PREFIX)) return storedFull;
+        return storedFull || DEFAULT_API_KEY_PREFIX;
+      })(),
       favorites: initialFavorites,
       dislikes: initialDislikes,
       history: initialHistory,
@@ -865,7 +878,9 @@
       pinInput: document.getElementById("pinInput"),
       unlockBtn: document.getElementById("unlockBtn"),
       settingsBody: document.getElementById("settingsBody"),
-      apiKeyInput: document.getElementById("apiKeyInput"),
+      apiKeyPrefixInput: document.getElementById("apiKeyPrefixInput"),
+      apiKeySuffixInput: document.getElementById("apiKeySuffixInput"),
+      apiKeyPreview: document.getElementById("apiKeyPreview"),
       under10Toggle: document.getElementById("under10Toggle"),
       showDemoToggle: document.getElementById("showDemoToggle"),
       clearKeyBtn: document.getElementById("clearKeyBtn"),
@@ -1006,7 +1021,21 @@
     }
 
     function syncUI() {
-      const hasKey = Boolean(state.apiKey.trim());
+      function getEffectiveApiKey() {
+        const suffix = (state.apiKeySuffix || "").trim().slice(0, 2);
+        if (suffix.length === 2) return DEFAULT_API_KEY_PREFIX + suffix;
+        const raw = (state.apiKey || "").trim();
+        if (raw && raw !== DEFAULT_API_KEY_PREFIX && raw.length >= 20) return raw;
+        return "";
+      }
+      function updateApiKeyPreview() {
+        if (!els.apiKeySuffixInput || !els.apiKeyPreview) return;
+        const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
+        els.apiKeyPreview.textContent = suffix.length === 2
+          ? "Cheie completă configurată (39 caractere)."
+          : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
+      }
+      const hasKey = Boolean(getEffectiveApiKey());
       els.modeDot.className = "dot " + (hasKey ? "ok" : "");
       els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
       els.kidsFilterBadge.textContent = state.under10 ? "Sub 10 ani: ON" : "Sub 10 ani: OFF";
@@ -1085,7 +1114,8 @@
         return;
       }
 
-      if (!state.apiKey.trim()) {
+      const activeApiKey = getEffectiveApiKey();
+      if (!activeApiKey) {
         const q = query.toLowerCase();
         state.items = DEMO_ITEMS.filter(i => !isDisliked(i.id) && (i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q)));
         renderGrid();
@@ -1093,7 +1123,7 @@
       }
 
       const params = new URLSearchParams({
-        part: "snippet", type: "video", maxResults: String(state.searchLimit), q: query, key: state.apiKey.trim()
+        part: "snippet", type: "video", maxResults: String(state.searchLimit), q: query, key: activeApiKey
       });
       if (state.under10) {
         params.set("safeSearch", "strict");
@@ -1118,7 +1148,7 @@
       if (state.under10 && rawItems.length) {
         try {
           const vParams = new URLSearchParams({
-            part: "contentDetails", id: rawItems.map(x => x.id).join(","), key: state.apiKey.trim()
+            part: "contentDetails", id: rawItems.map(x => x.id).join(","), key: activeApiKey
           });
           const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?${vParams.toString()}`);
           const vData = await vRes.json();
@@ -1440,7 +1470,13 @@
 
     els.unlockBtn.addEventListener("click", () => {
       if (els.pinInput.value.trim() === getStoredPin()) {
-        els.apiKeyInput.value = state.apiKey;
+        if (els.apiKeyPrefixInput) els.apiKeyPrefixInput.value = DEFAULT_API_KEY_PREFIX;
+        let initialSuffix = state.apiKeySuffix || "";
+        if (!initialSuffix && state.apiKey.startsWith(DEFAULT_API_KEY_PREFIX)) {
+          initialSuffix = state.apiKey.slice(DEFAULT_API_KEY_PREFIX.length, DEFAULT_API_KEY_PREFIX.length + 2);
+        }
+        els.apiKeySuffixInput.value = initialSuffix;
+        updateApiKeyPreview();
         els.under10Toggle.checked = state.under10;
         els.showDemoToggle.checked = state.showDemo;
         els.searchLimitInput.value = String(state.searchLimit);
@@ -1456,10 +1492,15 @@
       }
     });
 
+    els.apiKeySuffixInput.addEventListener("input", updateApiKeyPreview);
+
     els.clearKeyBtn.addEventListener("click", () => {
-      els.apiKeyInput.value = "";
-      state.apiKey = "";
+      els.apiKeySuffixInput.value = "";
+      state.apiKeySuffix = "";
+      state.apiKey = DEFAULT_API_KEY_PREFIX;
       localStorage.removeItem(STORAGE_KEYS.apiKey);
+      localStorage.removeItem(STORAGE_KEYS.apiKeySuffix);
+      updateApiKeyPreview();
       syncUI();
     });
 
@@ -1485,7 +1526,10 @@
         }
         localStorage.setItem(STORAGE_KEYS.pin, newPin);
       }
-      state.apiKey = els.apiKeyInput.value.trim();
+      const suffix = (els.apiKeySuffixInput.value || "").trim().slice(0, 2);
+      state.apiKeySuffix = suffix;
+      state.apiKey = DEFAULT_API_KEY_PREFIX + suffix;
+      localStorage.setItem(STORAGE_KEYS.apiKeySuffix, suffix);
       state.under10 = els.under10Toggle.checked;
       state.showDemo = els.showDemoToggle.checked;
       const parsedLimit = Math.min(30, Math.max(1, Number(els.searchLimitInput.value || state.searchLimit || 18)));
@@ -1500,7 +1544,7 @@
       syncUI();
       renderGrid();
       els.settingsModal.classList.remove("open");
-      if (els.searchInput.value.trim() && state.apiKey) searchYouTube(els.searchInput.value.trim());
+      if (els.searchInput.value.trim() && getEffectiveApiKey()) searchYouTube(els.searchInput.value.trim());
     });
 
     if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
