@@ -1225,7 +1225,7 @@
         } else {
           els.dockTitle.textContent = "Alege o poveste sau o melodie";
           els.dockThumb.src = "./logo.png";
-          els.dockFavBtn.textContent = "☆";
+          els.dockFavBtn.textContent = "♡";
           els.dockFavBtn.classList.remove("is-fav");
           els.dockDislikeBtn.classList.remove("is-disliked");
         }
@@ -1421,10 +1421,10 @@
         }
 
         if (state.spSubTab === "playlists") {
-          const list = state.spPlaylists;
+          const list = getEnabledSpotifyPlaylists();
           if (!list.length) {
             els.spResultsGrid.className = "";
-            els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Nu s-au găsit playlist-uri.</div><div class="card-meta">Apasă „↻ Reîncarcă playlist-uri”.</div></div>`;
+            els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Niciun playlist activat.</div><div class="card-meta">Mergi la <b>Setări</b> și activează playlist-urile pe care vrei să le vezi aici și în Favorite.</div></div>`;
             return;
           }
           list.forEach(pl => {
@@ -1532,12 +1532,8 @@
           els.spSettingsPlaylists.innerHTML = `<div class="history-item">Nu ai încă playlist-uri încărcate. Apasă „↻ Adu playlist-urile mele”.</div>`;
           return;
         }
-        const enabledPlaylists = state.spPlaylists.filter(pl => Boolean(state.spEnabledPlaylists[pl.id]));
-        if (!enabledPlaylists.length) {
-          els.spSettingsPlaylists.innerHTML = `<div class="history-item">Niciun playlist selectat pentru Favorite.</div>`;
-          return;
-        }
-        enabledPlaylists.forEach(pl => {
+        state.spPlaylists.forEach(pl => {
+          const enabled = Boolean(state.spEnabledPlaylists[pl.id]);
           const row = document.createElement("div");
           row.className = "sp-pl-row";
           row.innerHTML = `
@@ -1545,11 +1541,11 @@
               <img src="${pl.image || "./logo.png"}" alt="" />
               <div style="min-width:0">
                 <div class="sp-pl-name">${escapeHtml(pl.name)}</div>
-                <div class="sp-pl-meta">${pl.tracksTotal || 0} piese • Vizibil în Favorite</div>
+                <div class="sp-pl-meta">${pl.tracksTotal || 0} piese • ${enabled ? "Vizibil în Spotify & Favorite" : "Ascuns din interfață"}</div>
               </div>
             </div>
-            <label class="switch" title="Afișează în Favorite">
-              <input type="checkbox" checked />
+            <label class="switch" title="Afișează în Spotify și Favorite">
+              <input type="checkbox" ${enabled ? "checked" : ""} />
               <span class="slider"></span>
             </label>
           `;
@@ -1557,8 +1553,9 @@
           cb.addEventListener("change", () => {
             state.spEnabledPlaylists[pl.id] = cb.checked;
             localStorage.setItem(STORAGE_KEYS.spEnabledPlaylists, JSON.stringify(state.spEnabledPlaylists));
+            row.querySelector(".sp-pl-meta").textContent = `${pl.tracksTotal || 0} piese • ${cb.checked ? "Vizibil în Spotify & Favorite" : "Ascuns din interfață"}`;
             syncUI();
-            renderSpotifySettingsPlaylists();
+            if (state.activeTab === "spotify") renderSpotifyGrid();
             if (state.activeTab === "favorites") renderFavoritesGrid();
           });
           els.spSettingsPlaylists.appendChild(row);
