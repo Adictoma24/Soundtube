@@ -545,16 +545,6 @@
     </div>
 
     <div id="ytFixedSearchRow" class="search-row">
-      <div class="view-toolbar">
-        <div>
-          <strong>Ce ascult …</strong>
-          <small id="ytViewFilterHint">Ascult tot...</small>
-        </div>
-        <label class="switch">
-          <input id="ytViewAllToggle" type="checkbox" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
       <form id="ytSearchForm" class="search-box">
         <input id="ytSearchInput" type="search" placeholder="Caută povești sau cântece..." autocomplete="off" />
         <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
@@ -575,16 +565,6 @@
     <!-- PANEL SPOTIFY -->
     <section id="panelSpotify" class="tab-panel">
       <div class="search-row">
-        <div class="view-toolbar">
-          <div>
-            <strong>Ce ascult …</strong>
-            <small id="spViewFilterHint">Ascult tot...</small>
-          </div>
-          <label class="switch">
-            <input id="spViewAllToggle" type="checkbox" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
         <form id="spSearchForm" class="search-box">
           <input id="spSearchInput" type="search" placeholder="Caută piese sau playlist-uri..." autocomplete="off" />
           <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
@@ -704,6 +684,28 @@
               <button type="button" class="age-preset" data-age="13">13 ani</button>
               <button type="button" class="age-preset" data-age="16">16 ani</button>
             </div>
+          </div>
+
+          <div class="section-heading"><span>Ce ascult</span></div>
+          <div class="toggle-row">
+            <div>
+              <strong>Ce ascult pe YouTube</strong>
+              <small id="ytViewFilterHint">Ascult tot...</small>
+            </div>
+            <label class="switch">
+              <input id="ytViewAllToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <strong>Ce ascult pe Spotify</strong>
+              <small id="spViewFilterHint">Ascult tot...</small>
+            </div>
+            <label class="switch">
+              <input id="spViewAllToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
           </div>
 
           <div class="toggle-row">
