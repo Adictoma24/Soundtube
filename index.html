@@ -432,8 +432,12 @@
             <span>Conectare cont Spotify</span>
           </div>
           <div class="field">
-            <label for="spClientIdInput">Spotify Client ID (din Spotify Developer Dashboard)</label>
-            <input id="spClientIdInput" type="text" placeholder="ex: 4a1b2c3d4e5f..." autocomplete="off" />
+            <label for="spClientIdSuffixInput">Spotify Client ID (prefix implicit + ultimele 2 caractere)</label>
+            <div class="row" style="gap:8px;align-items:stretch">
+              <input id="spClientIdPrefixInput" type="text" readonly value="c20bcca71b7849f082239a40fafad5" style="flex:1;min-width:190px;opacity:0.85;cursor:default" />
+              <input id="spClientIdSuffixInput" type="text" maxlength="2" placeholder="xx" autocomplete="off" style="width:76px;text-align:center;font-weight:700;letter-spacing:2px" />
+            </div>
+            <small id="spClientIdPreview" style="color:var(--muted);font-size:0.74rem"></small>
             <small id="spRedirectHint" style="color:var(--muted);font-size:0.74rem"></small>
           </div>
           <div class="row">
@@ -576,6 +580,7 @@
         viewAll: "soundtube_v11_view_all",
         // Spotify
         spClientId: "soundtube_sp_client_id",
+        spClientIdSuffix: "soundtube_sp_client_id_suffix",
         spToken: "soundtube_sp_token",
         spTokenExp: "soundtube_sp_token_exp",
         spVerifier: "soundtube_sp_pkce_verifier",
@@ -588,6 +593,7 @@
 
       const DEFAULT_PIN = "1234";
       const DEFAULT_API_KEY_PREFIX = "AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_";
+      const DEFAULT_SP_CLIENT_ID_PREFIX = "c20bcca71b7849f082239a40fafad5";
       const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
       const PER_PAGE = 6;
       const SP_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read";
@@ -677,7 +683,8 @@
         autoplay: localStorage.getItem(STORAGE_KEYS.autoplay) !== "false",
         isSeeking: false,
         // Spotify
-        spClientId: (localStorage.getItem(STORAGE_KEYS.spClientId) || "").trim(),
+        spClientIdSuffix: (localStorage.getItem(STORAGE_KEYS.spClientIdSuffix) || "").trim().slice(0, 2),
+        spClientId: (localStorage.getItem(STORAGE_KEYS.spClientId) || DEFAULT_SP_CLIENT_ID_PREFIX).trim(),
         spToken: localStorage.getItem(STORAGE_KEYS.spToken) || "",
         spTokenExp: Number(localStorage.getItem(STORAGE_KEYS.spTokenExp) || "0"),
         spPlaylists: loadArray(STORAGE_KEYS.spPlaylists),
@@ -754,7 +761,9 @@
         spModeLabel: document.getElementById("spModeLabel"),
         kidsFilterBadge: document.getElementById("kidsFilterBadge"),
         errorBanner: document.getElementById("errorBanner"),
-        spClientIdInput: document.getElementById("spClientIdInput"),
+        spClientIdPrefixInput: document.getElementById("spClientIdPrefixInput"),
+        spClientIdSuffixInput: document.getElementById("spClientIdSuffixInput"),
+        spClientIdPreview: document.getElementById("spClientIdPreview"),
         spRedirectHint: document.getElementById("spRedirectHint"),
         spConnectBtn: document.getElementById("spConnectBtn"),
         spDisconnectBtn: document.getElementById("spDisconnectBtn"),
@@ -875,11 +884,26 @@
         });
       }
 
+      function getEffectiveSpClientId() {
+        const suffix = (state.spClientIdSuffix || "").trim().slice(0, 2);
+        if (suffix.length === 2) return DEFAULT_SP_CLIENT_ID_PREFIX + suffix;
+        const raw = (state.spClientId || "").trim();
+        if (raw && raw !== DEFAULT_SP_CLIENT_ID_PREFIX && raw.length >= 30) return raw;
+        return "";
+      }
+
       function updateApiKeyPreview() {
         const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
         els.apiKeyPreview.textContent = suffix.length === 2
           ? "Cheie completă configurată (39 caractere)."
           : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
+      }
+
+      function updateSpClientIdPreview() {
+        const suffix = els.spClientIdSuffixInput.value.trim().slice(0, 2);
+        els.spClientIdPreview.textContent = suffix.length === 2
+          ? "Client ID complet configurat (32 caractere)."
+          : "Introdu ultimele 2 caractere pentru a activa conectarea Spotify.";
       }
 
       function syncUI() {
@@ -1417,10 +1441,12 @@
 
       async function startSpotifyLogin() {
         showError("");
-        const cid = els.spClientIdInput.value.trim();
-        if (!cid) { showError("Introdu întâi Spotify Client ID în câmpul de mai sus."); return; }
-        state.spClientId = cid;
-        localStorage.setItem(STORAGE_KEYS.spClientId, cid);
+        const suffix = els.spClientIdSuffixInput.value.trim().slice(0, 2);
+        if (suffix.length !== 2) { showError("Introdu ultimele 2 caractere din Spotify Client ID."); return; }
+        state.spClientIdSuffix = suffix;
+        localStorage.setItem(STORAGE_KEYS.spClientIdSuffix, suffix);
+        const cid = getEffectiveSpClientId();
+        if (!cid) { showError("Spotify Client ID invalid."); return; }
         const { verifier, challenge } = await generatePKCE();
         localStorage.setItem(STORAGE_KEYS.spVerifier, verifier);
         const params = new URLSearchParams({
@@ -1439,7 +1465,7 @@
         const code = urlParams.get("code");
         if (!code) return;
         const verifier = localStorage.getItem(STORAGE_KEYS.spVerifier) || "";
-        const cid = state.spClientId;
+        const cid = getEffectiveSpClientId();
         if (!verifier || !cid) return;
         try {
           const body = new URLSearchParams({
@@ -1610,9 +1636,10 @@
           els.settingsBody.style.display = "flex";
           els.lockSettingsBtn.style.display = "inline-flex";
           els.apiKeySuffixInput.value = state.apiKeySuffix;
-          els.spClientIdInput.value = state.spClientId;
+          els.spClientIdSuffixInput.value = state.spClientIdSuffix;
           els.spRedirectHint.textContent = `Redirect URI de adăugat în Spotify Developer Dashboard: ${getRedirectUri()}`;
           updateApiKeyPreview();
+          updateSpClientIdPreview();
           els.under10Toggle.checked = state.under10;
           els.maxAgeInput.value = String(clampAge(state.maxAge));
           syncAgePresets(state.maxAge);
@@ -1652,6 +1679,7 @@
         });
       });
       els.apiKeySuffixInput.addEventListener("input", updateApiKeyPreview);
+      els.spClientIdSuffixInput.addEventListener("input", updateSpClientIdPreview);
       els.clearKeyBtn.addEventListener("click", () => {
         els.apiKeySuffixInput.value = "";
         state.apiKeySuffix = "";
@@ -1674,8 +1702,8 @@
         }
         state.apiKeySuffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
         localStorage.setItem(STORAGE_KEYS.apiKeySuffix, state.apiKeySuffix);
-        state.spClientId = els.spClientIdInput.value.trim();
-        localStorage.setItem(STORAGE_KEYS.spClientId, state.spClientId);
+        state.spClientIdSuffix = els.spClientIdSuffixInput.value.trim().slice(0, 2);
+        localStorage.setItem(STORAGE_KEYS.spClientIdSuffix, state.spClientIdSuffix);
         state.under10 = els.under10Toggle.checked;
         state.maxAge = clampAge(els.maxAgeInput.value);
         state.showDemo = els.showDemoToggle.checked;
