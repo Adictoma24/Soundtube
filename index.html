@@ -260,8 +260,33 @@
     }
     .view-toolbar small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
 
-    .subtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .subtab-btn { padding: 8px 14px; font-size: 0.86rem; border-radius: 999px; }
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+    .subtab-btn {
+      flex: 1 1 0;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 10px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .subtab-btn.active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.14));
+      border-color: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.65), 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
 
     .swipe-viewport {
       width: 100%;
@@ -308,8 +333,34 @@
     .card-info { min-width: 0; flex: 1; cursor: pointer; }
     .card-title { font-size: 0.94rem; font-weight: 600; line-height: 1.3; }
     .card-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .card-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .icon-btn { padding: 7px 9px; font-size: 0.98rem; border-radius: 12px; }
+    .card-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 6px 7px;
+      font-size: 1.06rem;
+      line-height: 1;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.92);
+      opacity: 0.85;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+    .icon-btn:hover { background: transparent; opacity: 1; transform: scale(1.08); }
+    .card-actions .fav-btn.is-fav {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      opacity: 1;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.55));
+    }
+    .card-actions .dislike-btn.is-disliked {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      opacity: 1;
+      filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.55));
+    }
 
     .spotify-embed-box {
       padding: 14px;
@@ -406,19 +457,23 @@
       opacity: 1;
       filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
     }
+    #dockFavBtn, #dockDislikeBtn {
+      color: #ffffff;
+      opacity: 0.9;
+    }
     #dockFavBtn.is-fav {
       background: transparent;
       border: none;
       color: #ef4444;
       opacity: 1;
-      filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.55)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.6)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
     }
     #dockDislikeBtn.is-disliked {
       background: transparent;
       border: none;
       color: #f87171;
       opacity: 1;
-      filter: drop-shadow(0 0 9px rgba(248, 113, 113, 0.5)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 0 9px rgba(248, 113, 113, 0.6)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
     }
 
     .pagination {
@@ -556,6 +611,10 @@
         <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
       </form>
     </div>
+    <div id="spSubtabsFixed" class="subtabs" style="display:none">
+      <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist</button>
+      <button id="spSubTracks" class="subtab-btn" type="button">Căutare</button>
+    </div>
   </div>
 
   <div class="app">
@@ -574,10 +633,7 @@
 
 
 
-      <div class="subtabs">
-        <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist</button>
-        <button id="spSubTracks" class="subtab-btn" type="button">Căutare</button>
-      </div>
+
 
 
       <div id="spEmbedContainer" class="glass spotify-embed-box">
@@ -595,12 +651,7 @@
 
     <!-- PANEL FAVORITE -->
     <section id="panelFavorites" class="tab-panel">
-      <div class="glass view-toolbar">
-        <div>
-          <strong>Favorite (YouTube + Playlist-uri Spotify activate)</strong>
-          <small id="favSummaryHint">Toate elementele favorite din ambele platforme</small>
-        </div>
-      </div>
+
       <div id="favResultsGrid" class="grid"></div>
     </section>
 
@@ -983,7 +1034,6 @@
 
         spPaginationBar: document.getElementById("spPaginationBar"),
         favResultsGrid: document.getElementById("favResultsGrid"),
-        favSummaryHint: document.getElementById("favSummaryHint"),
         dockThumb: document.getElementById("dockThumb"),
         dockTitle: document.getElementById("dockTitle"),
         dockStatus: document.getElementById("dockStatus"),
@@ -1317,7 +1367,7 @@
             ${opts.hideActions ? "" : `
             <div class="card-actions">
               <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button" title="Favorit">${fav ? "♥" : "♡"}</button>
-              <button class="icon-btn dislike-btn" type="button" title="Dislike">👎</button>
+              <button class="icon-btn dislike-btn ${isDisliked(nid) ? "is-disliked" : ""}" type="button" title="Dislike">👎</button>
             </div>`}
           </div>
         `;
@@ -1547,7 +1597,6 @@
         const enabledPlaylists = getEnabledSpotifyPlaylists();
         const favItems = state.favorites.filter(f => !isDisliked(f.id));
 
-        els.favSummaryHint.textContent = `${favItems.length} favorite individuale + ${enabledPlaylists.length} playlist-uri Spotify activate din Setări`;
 
         if (!favItems.length && !enabledPlaylists.length) {
           els.favResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Nu ai favorite încă.</div><div class="card-meta">Apasă ☆ pe orice melodie/poveste sau activează un playlist Spotify din Setări.</div></div>`;
@@ -2423,12 +2472,16 @@
       const topStackEl = document.getElementById("topFixedStack");
       const ytFixedSearchRowEl = document.getElementById("ytFixedSearchRow");
       const spFixedSearchRowEl = document.getElementById("spFixedSearchRow");
+      const spSubtabsFixedEl = document.getElementById("spSubtabsFixed");
       function syncTopStackLayout() {
         if (ytFixedSearchRowEl) {
           ytFixedSearchRowEl.style.display = state.activeTab === "youtube" ? "flex" : "none";
         }
         if (spFixedSearchRowEl) {
           spFixedSearchRowEl.style.display = (state.activeTab === "spotify" && state.spSearchEnabled) ? "flex" : "none";
+        }
+        if (spSubtabsFixedEl) {
+          spSubtabsFixedEl.style.display = state.activeTab === "spotify" ? "flex" : "none";
         }
         if (topStackEl) {
           const h = Math.ceil(topStackEl.getBoundingClientRect().height || 0);
