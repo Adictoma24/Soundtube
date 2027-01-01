@@ -970,6 +970,7 @@
         spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
         spEmbedPlaylistsSection: document.getElementById("spEmbedPlaylistsSection"),
         spEmbedPlaylistsGrid: document.getElementById("spEmbedPlaylistsGrid"),
+        spResultsGrid: document.getElementById("spResultsGrid"),
 
         spPaginationBar: document.getElementById("spPaginationBar"),
         favResultsGrid: document.getElementById("favResultsGrid"),
@@ -2042,7 +2043,7 @@
             showSpotifyError(friendlySpotifyError(res.status, apiMsg ? `Căutarea pe Spotify a eșuat (${res.status}): ${apiMsg}` : `Căutarea pe Spotify nu a reușit (${res.status}).`));
             return;
           }
-          const tracks = (data.tracks?.items || []).map(t => ({
+          const tracks = (data.tracks?.items || []).filter(t => t && t.id).map(t => ({
             id: `sp:track:${t.id}`,
             spotifyId: t.id,
             source: "spotify",
@@ -2060,8 +2061,8 @@
           localStorage.setItem(STORAGE_KEYS.spLastTracks, JSON.stringify(tracks));
           syncUI();
           renderSpotifyGrid();
-        } catch (_) {
-          showSpotifyError("Nu s-a putut realiza conexiunea către Spotify. Încearcă din nou.");
+        } catch (err) {
+          showSpotifyError(`Eroare Spotify: ${err?.message || "Nu s-a putut realiza conexiunea."}`);
         }
       }
 
