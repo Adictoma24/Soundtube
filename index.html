@@ -816,7 +816,7 @@
       const DEFAULT_SP_CLIENT_ID_PREFIX = "2deb0c2de84c4d0eb4d6b6f9ab0364";
       const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
       const PER_PAGE = 6;
-      const SP_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read streaming user-read-playback-state user-modify-playback-state";
+      const SP_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read user-read-email user-read-private streaming user-read-playback-state user-modify-playback-state";
 
       const DEMO_ITEMS = [
         { id: "jfKfPfyJRdk", source: "youtube", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "Audio" },
@@ -1068,7 +1068,7 @@
         const ytEngine = document.querySelector(".hidden-player-engine");
         const dockEl = document.querySelector(".dock");
         if (ytEngine) ytEngine.style.display = tab === "spotify" ? "none" : "";
-        if (dockEl) dockEl.style.display = "";
+        if (dockEl) dockEl.style.display = tab === "spotify" ? "none" : "";
         if (tab === "youtube") renderYouTubeGrid();
         if (tab === "spotify") renderSpotifyGrid();
         if (tab === "favorites") renderFavoritesGrid();
