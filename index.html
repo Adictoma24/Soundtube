@@ -171,6 +171,23 @@
     .card-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .icon-btn { padding: 7px 9px; font-size: 0.98rem; border-radius: 12px; }
 
+    .spotify-embed-box {
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spotify-embed-box.open { display: flex; }
+    .spotify-embed-box iframe {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      height: 520px;
+    }
+    @media (max-width: 600px) {
+      .spotify-embed-box iframe { height: 460px; }
+    }
+
     .hidden-player-engine {
       position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; bottom: 0;
     }
@@ -368,6 +385,14 @@
         <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist-uri</button>
         <button id="spSubTracks" class="subtab-btn" type="button">Rezultate căutare</button>
         <button id="spReloadPlaylistsBtn" class="ghost subtab-btn" type="button">↻ Reîncarcă playlist-uri</button>
+      </div>
+
+      <div id="spEmbedContainer" class="glass spotify-embed-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong id="spEmbedTitle">Playlist Spotify</strong>
+          <button id="spCloseEmbedBtn" class="ghost" type="button" style="padding:6px 12px">✕ Închide</button>
+        </div>
+        <iframe id="spEmbedFrame" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
       </div>
 
       <div id="spResultsGrid" class="grid"></div>
@@ -710,6 +735,10 @@
         spSubPlaylists: document.getElementById("spSubPlaylists"),
         spSubTracks: document.getElementById("spSubTracks"),
         spReloadPlaylistsBtn: document.getElementById("spReloadPlaylistsBtn"),
+        spEmbedContainer: document.getElementById("spEmbedContainer"),
+        spEmbedTitle: document.getElementById("spEmbedTitle"),
+        spEmbedFrame: document.getElementById("spEmbedFrame"),
+        spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
         spResultsGrid: document.getElementById("spResultsGrid"),
         spPaginationBar: document.getElementById("spPaginationBar"),
         // Favorites
@@ -1024,45 +1053,31 @@
       }
 
       // ===== RENDER SPOTIFY =====
-      async function openSpotifyPlaylistEmbed(playlist) {
+      function stopSpotifyEmbed() {
+        els.spEmbedContainer.classList.remove("open");
+        els.spEmbedFrame.src = "about:blank";
+        state.spAudio.pause();
+      }
+
+      function pauseYouTubePlayer() {
+        if (state.player && state.playerReady && typeof state.player.pauseVideo === "function") {
+          try { state.player.pauseVideo(); } catch (_) {}
+        }
+      }
+
+      function openSpotifyPlaylistEmbed(playlist) {
         showError("");
-        if (!isSpConnected()) { switchTab("settings"); showError("Conectează întâi contul Spotify din Setări."); return; }
+        pauseYouTubePlayer();
+        state.spAudio.pause();
+        state.activeEngine = "spotify";
+        els.playPauseBtn.textContent = "▶";
         els.dockTitle.textContent = playlist.name;
         els.dockThumb.src = playlist.image || "./logo.png";
-        els.dockStatus.textContent = "Se încarcă piesele din playlist...";
-        try {
-          const res = await fetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlist.id)}/tracks?limit=50`, {
-            headers: { Authorization: `Bearer ${state.spToken}` }
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            els.dockStatus.textContent = data?.error?.message || "Nu s-au putut încărca piesele.";
-            return;
-          }
-          const tracks = (data.items || [])
-            .map(entry => entry?.track)
-            .filter(t => t && t.id)
-            .map(t => ({
-              id: `sp:track:${t.id}`,
-              spotifyId: t.id,
-              source: "spotify",
-              title: t.name,
-              channel: (t.artists || []).map(a => a.name).join(", ") || playlist.name,
-              image: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url || playlist.image || "./logo.png",
-              previewUrl: t.preview_url || "",
-              url: t.external_urls?.spotify || `https://open.spotify.com/track/${t.id}`
-            }))
-            .filter(x => !isDisliked(x.id));
-
-          if (!tracks.length) {
-            els.dockStatus.textContent = "Playlist gol sau fără piese disponibile.";
-            return;
-          }
-          state.playQueue = tracks;
-          playQueueIndex(0);
-        } catch (_) {
-          els.dockStatus.textContent = "Eroare la încărcarea playlist-ului.";
-        }
+        els.dockStatus.textContent = "Spotify • Redare în player-ul integrat";
+        els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
+        els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
+        els.spEmbedContainer.classList.add("open");
+        switchTab("spotify");
       }
 
       function renderSpotifyGrid() {
@@ -1303,13 +1318,20 @@
             }).catch(() => {
               els.dockStatus.textContent = "Deschide în Spotify Embed";
             });
+          } else if (item.spotifyId) {
+            els.spEmbedTitle.textContent = item.title;
+            els.spEmbedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(item.spotifyId)}?utm_source=generator&theme=0`;
+            els.spEmbedContainer.classList.add("open");
+            els.dockStatus.textContent = "Spotify • Deschis în player-ul integrat";
+            els.playPauseBtn.textContent = "▶";
+            switchTab("spotify");
           } else {
-            els.dockStatus.textContent = "Spotify • Fără preview audio disponibil (folosește ⏭ / ⏮)";
+            els.dockStatus.textContent = "Spotify • Fără preview audio disponibil";
             els.playPauseBtn.textContent = "▶";
           }
         } else {
           state.activeEngine = "youtube";
-          state.spAudio.pause();
+          stopSpotifyEmbed();
           els.dockStatus.textContent = "Se încarcă...";
           if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
             state.player.loadVideoById(nid);
@@ -1573,7 +1595,7 @@
             onReady: () => { state.playerReady = true; els.dockStatus.textContent = "Pregătit"; },
             onStateChange: ev => {
               if (state.activeEngine !== "youtube") return;
-              if (ev.data === YT.PlayerState.PLAYING) { els.playPauseBtn.textContent = "❚❚"; els.dockStatus.textContent = "YouTube • Se redă..."; }
+              if (ev.data === YT.PlayerState.PLAYING) { stopSpotifyEmbed(); state.activeEngine = "youtube"; els.playPauseBtn.textContent = "❚❚"; els.dockStatus.textContent = "YouTube • Se redă..."; }
               else if (ev.data === YT.PlayerState.PAUSED) { els.playPauseBtn.textContent = "▶"; els.dockStatus.textContent = "Pauză"; }
               else if (ev.data === YT.PlayerState.ENDED && state.autoplay) playQueueIndex(state.currentIndex + 1);
             }
@@ -1606,6 +1628,7 @@
       els.spSubPlaylists.addEventListener("click", () => { state.spSubTab = "playlists"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spSubTracks.addEventListener("click", () => { state.spSubTab = "tracks"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spReloadPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
+      els.spCloseEmbedBtn.addEventListener("click", stopSpotifyEmbed);
 
       els.prevBtn.addEventListener("click", () => playQueueIndex(state.currentIndex - 1));
       els.nextBtn.addEventListener("click", () => playQueueIndex(state.currentIndex + 1));
