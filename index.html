@@ -575,9 +575,8 @@
 
 
       <div class="subtabs">
-        <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist-uri</button>
-        <button id="spSubTracks" class="subtab-btn" type="button">Rezultate căutare</button>
-        <button id="spReloadPlaylistsBtn" class="ghost subtab-btn" type="button">↻ Reîncarcă playlist-uri</button>
+        <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist</button>
+        <button id="spSubTracks" class="subtab-btn" type="button">Căutare</button>
       </div>
 
 
@@ -973,7 +972,6 @@
         spViewFilterHint: document.getElementById("spViewFilterHint"),
         spSubPlaylists: document.getElementById("spSubPlaylists"),
         spSubTracks: document.getElementById("spSubTracks"),
-        spReloadPlaylistsBtn: document.getElementById("spReloadPlaylistsBtn"),
         spErrorBanner: document.getElementById("spErrorBanner"),
         spEmbedContainer: document.getElementById("spEmbedContainer"),
         spEmbedTitle: document.getElementById("spEmbedTitle"),
@@ -1096,9 +1094,8 @@
           panel.classList.toggle("active", key === tab);
         });
         const ytEngine = document.querySelector(".hidden-player-engine");
-        const dockEl = document.querySelector(".dock");
         if (ytEngine) ytEngine.style.display = "";
-        if (dockEl) dockEl.style.display = "";
+        syncDockAndEmbedVisibility();
         if (tab === "youtube") renderYouTubeGrid();
         if (tab === "spotify") renderSpotifyGrid();
         if (tab === "favorites") renderFavoritesGrid();
@@ -1200,6 +1197,23 @@
           : "Introdu ultimele 2 caractere pentru a activa conectarea Spotify.";
       }
 
+      function syncDockAndEmbedVisibility() {
+        const dockEl = document.querySelector(".dock");
+        const isSpotify = state.activeTab === "spotify";
+        const isSpPlaylists = isSpotify && state.spSubTab === "playlists";
+        const isSpSearch = isSpotify && state.spSubTab === "tracks";
+        if (dockEl) {
+          dockEl.style.display = isSpPlaylists ? "none" : "";
+        }
+        if (els.spEmbedContainer) {
+          if (isSpSearch) {
+            els.spEmbedContainer.classList.remove("open");
+          } else if (isSpPlaylists && els.spEmbedFrame && els.spEmbedFrame.src) {
+            els.spEmbedContainer.classList.add("open");
+          }
+        }
+      }
+
       function syncUI() {
         const hasYtKey = Boolean(getEffectiveApiKey());
         const age = clampAge(state.maxAge);
@@ -1247,6 +1261,7 @@
         els.spSubTracks.classList.toggle("active", state.spSubTab === "tracks");
         els.spSubTracks.style.display = state.spSearchEnabled ? "" : "none";
         if (els.spSearchEnabledToggle) els.spSearchEnabledToggle.checked = state.spSearchEnabled;
+        syncDockAndEmbedVisibility();
 
         const current = state.currentTrack;
         if (current) {
@@ -1474,6 +1489,7 @@
         } else {
           els.dockStatus.textContent = "Spotify • Player embed deschis";
         }
+        state.spSubTab = "playlists";
         switchTab("spotify");
         els.spEmbedContainer?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
       }
@@ -1741,14 +1757,26 @@
 
       setInterval(() => {
         if (state.isSeeking) return;
-        if (state.activeEngine === "spotify" && !state.spAudio.paused) {
-          const cur = state.spAudio.currentTime || 0;
-          const dur = state.spAudio.duration || 0;
-          if (dur > 0) {
+        if (state.activeEngine === "spotify") {
+          if (state.spSdkReady && state.spSdkDurationMs > 0) {
+            if (!state.spSdkPaused) {
+              state.spSdkPositionMs = Math.min(state.spSdkDurationMs, state.spSdkPositionMs + 500);
+            }
+            const cur = state.spSdkPositionMs / 1000;
+            const dur = state.spSdkDurationMs / 1000;
             els.seekBar.max = String(Math.floor(dur));
             els.seekBar.value = String(Math.floor(cur));
             els.currentTimeLabel.textContent = formatTime(cur);
             els.durationLabel.textContent = formatTime(dur);
+          } else if (!state.spAudio.paused || state.spAudio.currentTime > 0) {
+            const cur = state.spAudio.currentTime || 0;
+            const dur = state.spAudio.duration || 0;
+            if (dur > 0) {
+              els.seekBar.max = String(Math.floor(dur));
+              els.seekBar.value = String(Math.floor(cur));
+              els.currentTimeLabel.textContent = formatTime(cur);
+              els.durationLabel.textContent = formatTime(dur);
+            }
           }
         } else if (state.activeEngine === "youtube" && state.player && state.playerReady) {
           const cur = Number(state.player.getCurrentTime?.() || 0);
@@ -2206,7 +2234,6 @@
       });
       els.spSubPlaylists.addEventListener("click", () => { state.spSubTab = "playlists"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spSubTracks.addEventListener("click", () => { state.spSubTab = "tracks"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
-      els.spReloadPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
       els.spCloseEmbedBtn?.addEventListener("click", () => {
         if (els.spEmbedFrame) els.spEmbedFrame.src = "";
         els.spEmbedContainer?.classList.remove("open");
@@ -2238,8 +2265,17 @@
       els.seekBar.addEventListener("input", () => { state.isSeeking = true; });
       els.seekBar.addEventListener("change", () => {
         const val = Number(els.seekBar.value || 0);
-        if (state.activeEngine === "spotify") state.spAudio.currentTime = val;
-        else state.player?.seekTo?.(val, true);
+        if (state.activeEngine === "spotify") {
+          if (state.spSdkReady && state.spSdkPlayer && state.spSdkDurationMs > 0) {
+            const posMs = Math.round(val * 1000);
+            state.spSdkPositionMs = posMs;
+            state.spSdkPlayer.seek(posMs).catch(() => {});
+          } else {
+            state.spAudio.currentTime = val;
+          }
+        } else {
+          state.player?.seekTo?.(val, true);
+        }
         state.isSeeking = false;
       });
 
