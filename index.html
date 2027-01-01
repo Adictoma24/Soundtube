@@ -34,19 +34,37 @@
         radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.14), transparent 45%),
         radial-gradient(circle at 82% 22%, rgba(148, 163, 184, 0.16), transparent 50%),
         linear-gradient(165deg, #1b2232, #252d40 55%, #161c2a);
-      padding: 14px 14px 210px;
+      background-attachment: fixed;
+      padding: 214px 14px 210px;
     }
 
     .app { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-    .sticky-header {
-      position: sticky;
-      top: 0;
-      z-index: 25;
+    .top-fixed-stack {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 28;
+      max-width: 820px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 6px 0 6px;
+      gap: 8px;
+      padding: 8px 10px 10px;
+      border-radius: 26px;
+      background: rgba(22, 28, 42, 0.78);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+    }
+
+    .sticky-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0;
       background: transparent;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
@@ -464,7 +482,7 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="top-fixed-stack" id="topFixedStack">
     <header class="glass">
       <div class="brand">
         <img
@@ -511,24 +529,27 @@
     </nav>
     </div>
 
+    <div id="ytFixedSearchRow" class="search-row">
+      <div class="view-toolbar">
+        <div>
+          <strong>Ce ascult …</strong>
+          <small id="ytViewFilterHint">Ascult tot...</small>
+        </div>
+        <label class="switch">
+          <input id="ytViewAllToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <form id="ytSearchForm" class="search-box">
+        <input id="ytSearchInput" type="search" placeholder="Caută povești sau cântece..." autocomplete="off" />
+        <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app">
     <!-- PANEL YOUTUBE -->
     <section id="panelYouTube" class="tab-panel active">
-      <div class="search-row">
-        <div class="view-toolbar">
-          <div>
-            <strong>Ce ascult …</strong>
-            <small id="ytViewFilterHint">Ascult tot...</small>
-          </div>
-          <label class="switch">
-            <input id="ytViewAllToggle" type="checkbox" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-        <form id="ytSearchForm" class="search-box">
-          <input id="ytSearchInput" type="search" placeholder="Caută povești sau cântece..." autocomplete="off" />
-          <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
-        </form>
-      </div>
 
       <div id="spErrorBanner" class="sp-error-banner" role="alert"></div>
 
@@ -1264,42 +1285,24 @@
           }
         };
       }
-      let ytSwipeApi = null;
       function renderYouTubeGrid() {
         const base = state.ytItems.filter(x => !isDisliked(x.id));
         const fullList = state.ytViewAll ? base : base.filter(x => !isInRecentHistory(x.id));
-        const totalPages = Math.max(1, Math.ceil(fullList.length / PER_PAGE));
-        if (state.ytPage > totalPages) state.ytPage = 1;
 
-        els.ytResultsGrid.className = "";
+        els.ytResultsGrid.className = "grid";
         els.ytResultsGrid.innerHTML = "";
+        els.ytPaginationBar.innerHTML = "";
         if (!fullList.length) {
+          els.ytResultsGrid.className = "";
           els.ytResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Caută o poveste sau un cântec pe YouTube (sau activează clipurile demo din Setări).</div></div>`;
-          renderPagination(els.ytPaginationBar, 0, 1, () => {});
           return;
         }
-        ytSwipeApi = renderSwipePages(
-          els.ytResultsGrid,
-          fullList,
-          PER_PAGE,
-          (item, absIdx) => createMediaCard(item, () => {
+        fullList.forEach((item, absIdx) => {
+          els.ytResultsGrid.appendChild(createMediaCard(item, () => {
             state.playQueue = [...fullList];
             playQueueIndex(absIdx);
-          }),
-          (p) => {
-            state.ytPage = p;
-            localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
-            renderPagination(els.ytPaginationBar, fullList.length, state.ytPage, goPage);
-          }
-        );
-        const goPage = p => {
-          state.ytPage = p;
-          localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
-          ytSwipeApi?.scrollToPage(p);
-          renderPagination(els.ytPaginationBar, fullList.length, state.ytPage, goPage);
-        };
-        renderPagination(els.ytPaginationBar, fullList.length, state.ytPage, goPage);
-        requestAnimationFrame(() => ytSwipeApi?.scrollToPage(state.ytPage));
+          }));
+        });
       }
 
       function stopSpotifyEmbed() {
@@ -1330,85 +1333,51 @@
       }
 
       function renderSpotifyGrid() {
+        els.spResultsGrid.className = "grid";
         els.spResultsGrid.innerHTML = "";
+        els.spPaginationBar.innerHTML = "";
         if (!isSpConnected()) {
+          els.spResultsGrid.className = "";
           els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Spotify nu este conectat încă.</div><div class="card-meta">Mergi la tab-ul <b>Setări</b> pentru a conecta contul Spotify cu Client ID.</div></div>`;
-          renderPagination(els.spPaginationBar, 0, 1, () => {});
           return;
         }
 
         if (state.spSubTab === "playlists") {
           const list = state.spPlaylists;
           if (!list.length) {
+            els.spResultsGrid.className = "";
             els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Nu s-au găsit playlist-uri.</div><div class="card-meta">Apasă „↻ Reîncarcă playlist-uri”.</div></div>`;
-            renderPagination(els.spPaginationBar, 0, 1, () => {});
             return;
           }
-          const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
-          if (state.spPage > totalPages) state.spPage = 1;
-          els.spResultsGrid.className = "";
-          const spPlSwipe = renderSwipePages(
-            els.spResultsGrid,
-            list,
-            PER_PAGE,
-            (pl) => {
-              const item = {
-                id: `sp:playlist:${pl.id}`,
-                source: "spotify",
-                title: pl.name,
-                channel: `${pl.tracksTotal || 0} piese`,
-                image: pl.image || "./logo.png"
-              };
-              return createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
-                badge: state.spEnabledPlaylists[pl.id] ? "În Favorite ★" : "Playlist",
-                hideActions: true
-              });
-            },
-            (p) => {
-              state.spPage = p;
-              renderPagination(els.spPaginationBar, list.length, state.spPage, goSpPlPage);
-            }
-          );
-          const goSpPlPage = p => {
-            state.spPage = p;
-            spPlSwipe.scrollToPage(p);
-            renderPagination(els.spPaginationBar, list.length, state.spPage, goSpPlPage);
-          };
-          renderPagination(els.spPaginationBar, list.length, state.spPage, goSpPlPage);
-          requestAnimationFrame(() => spPlSwipe.scrollToPage(state.spPage));
+          list.forEach(pl => {
+            const item = {
+              id: `sp:playlist:${pl.id}`,
+              source: "spotify",
+              title: pl.name,
+              channel: `${pl.tracksTotal || 0} piese`,
+              image: pl.image || "./logo.png"
+            };
+            els.spResultsGrid.appendChild(createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
+              badge: state.spEnabledPlaylists[pl.id] ? "În Favorite ★" : "Playlist",
+              hideActions: true
+            }));
+          });
           return;
         }
 
         const base = state.spTracks.filter(x => !isDisliked(x.id));
         const fullList = state.spViewAll ? base : base.filter(x => !isInRecentHistory(x.id));
         if (!fullList.length) {
+          els.spResultsGrid.className = "";
           els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Caută o piesă sau un playlist pe Spotify folosind bara de căutare.</div></div>`;
-          renderPagination(els.spPaginationBar, 0, 1, () => {});
           return;
         }
-        const totalPages = Math.max(1, Math.ceil(fullList.length / PER_PAGE));
-        if (state.spPage > totalPages) state.spPage = 1;
-        els.spResultsGrid.className = "";
-        const spTrSwipe = renderSwipePages(
-          els.spResultsGrid,
-          fullList,
-          PER_PAGE,
-          (item, absIdx) => createMediaCard(item, () => {
+        fullList.forEach((item, absIdx) => {
+          els.spResultsGrid.appendChild(createMediaCard(item, () => {
             state.playQueue = [...fullList];
             playQueueIndex(absIdx);
-          }, { badge: item.previewUrl ? "Preview 30s" : "Spotify Embed" }),
-          (p) => {
-            state.spPage = p;
-            renderPagination(els.spPaginationBar, fullList.length, state.spPage, goSpTrPage);
-          }
-        );
-        const goSpTrPage = p => {
-          state.spPage = p;
-          spTrSwipe.scrollToPage(p);
-          renderPagination(els.spPaginationBar, fullList.length, state.spPage, goSpTrPage);
-        };
-        renderPagination(els.spPaginationBar, fullList.length, state.spPage, goSpTrPage);
-        requestAnimationFrame(() => spTrSwipe.scrollToPage(state.spPage));
+          }, { badge: item.previewUrl ? "Preview 30s" : "Spotify Embed" }));
+        });
       }
 
       function renderFavoritesGrid() {
@@ -2090,6 +2059,25 @@
         renderYouTubeGrid();
         showError("");
       });
+
+      const topStackEl = document.getElementById("topFixedStack");
+      const ytFixedSearchRowEl = document.getElementById("ytFixedSearchRow");
+      function syncTopStackLayout() {
+        if (ytFixedSearchRowEl) {
+          ytFixedSearchRowEl.style.display = state.activeTab === "youtube" ? "flex" : "none";
+        }
+        if (topStackEl) {
+          const h = Math.ceil(topStackEl.getBoundingClientRect().height || 0);
+          document.body.style.paddingTop = `${Math.max(120, h + 22)}px`;
+        }
+      }
+      const origSwitchTab = switchTab;
+      switchTab = function(tab) {
+        origSwitchTab(tab);
+        syncTopStackLayout();
+      };
+      window.addEventListener("resize", syncTopStackLayout, { passive: true });
+      requestAnimationFrame(syncTopStackLayout);
 
       if (state.lastQuery) els.ytSearchInput.value = state.lastQuery;
       if (state.spLastQuery) els.spSearchInput.value = state.spLastQuery;
