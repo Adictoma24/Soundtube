@@ -188,6 +188,33 @@
       .spotify-embed-box iframe { height: 460px; }
     }
 
+    .spotify-embed-box {
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spotify-embed-box.open { display: flex; }
+    .spotify-embed-box iframe {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      height: 520px;
+    }
+    @media (max-width: 600px) {
+      .spotify-embed-box iframe { height: 460px; }
+    }
+
+    .sp-error-banner {
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      background: rgba(127, 29, 29, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .sp-error-banner.show { display: block; }
+
     .hidden-player-engine {
       position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; bottom: 0;
     }
@@ -347,6 +374,8 @@
         <input id="ytSearchInput" type="search" placeholder="Caută povești sau cântece pe YouTube..." autocomplete="off" />
         <button type="submit">🔍 Caută</button>
       </form>
+
+      <div id="spErrorBanner" class="sp-error-banner" role="alert"></div>
 
       <div class="glass view-toolbar">
         <div>
@@ -735,6 +764,7 @@
         spSubPlaylists: document.getElementById("spSubPlaylists"),
         spSubTracks: document.getElementById("spSubTracks"),
         spReloadPlaylistsBtn: document.getElementById("spReloadPlaylistsBtn"),
+        spErrorBanner: document.getElementById("spErrorBanner"),
         spEmbedContainer: document.getElementById("spEmbedContainer"),
         spEmbedTitle: document.getElementById("spEmbedTitle"),
         spEmbedFrame: document.getElementById("spEmbedFrame"),
@@ -793,6 +823,23 @@
         historyList: document.getElementById("historyList")
       };
 
+      function showSpotifyError(msg) {
+        if (!msg) {
+          els.spErrorBanner.classList.remove("show");
+          els.spErrorBanner.textContent = "";
+          return;
+        }
+        els.spErrorBanner.textContent = msg;
+        els.spErrorBanner.classList.add("show");
+      }
+
+      function friendlySpotifyError(status, fallback) {
+        if (status === 401) return "Sesiunea Spotify a expirat. Reconectează contul din Setări.";
+        if (status === 403) return "Accesul la această acțiune Spotify nu este permis pentru contul sau aplicația curentă.";
+        if (status === 429) return "Ai atins limita temporară de cereri către Spotify. Încearcă din nou peste câteva momente.";
+        return fallback || "Nu s-a putut finaliza cererea către Spotify.";
+      }
+
       function showError(msg) {
         if (!msg) {
           els.errorBanner.classList.remove("show");
@@ -825,6 +872,8 @@
           btn.classList.toggle("active", key === tab);
           panel.classList.toggle("active", key === tab);
         });
+        const ytEngine = document.querySelector(".hidden-player-engine");
+        if (ytEngine) ytEngine.style.display = tab === "spotify" ? "none" : "";
         if (tab === "youtube") renderYouTubeGrid();
         if (tab === "spotify") renderSpotifyGrid();
         if (tab === "favorites") renderFavoritesGrid();
@@ -1554,14 +1603,15 @@
 
       async function searchSpotify(query) {
         showError("");
-        if (!isSpConnected()) { switchTab("settings"); showError("Conectează întâi contul Spotify din Setări."); return; }
+        showSpotifyError("");
+        if (!isSpConnected()) { showSpotifyError("Sesiunea Spotify a expirat sau lipsește. Reconectează contul din Setări."); return; }
         try {
           const params = new URLSearchParams({ q: query, type: "track", limit: "24" });
           const res = await fetch(`https://api.spotify.com/v1/search?${params.toString()}`, {
             headers: { Authorization: `Bearer ${state.spToken}` }
           });
           const data = await res.json();
-          if (!res.ok) { showError(data?.error?.message || "Eroare la căutarea pe Spotify."); return; }
+          if (!res.ok) { showSpotifyError(friendlySpotifyError(res.status, "Căutarea pe Spotify nu a reușit.")); return; }
           const tracks = (data.tracks?.items || []).map(t => ({
             id: `sp:track:${t.id}`,
             spotifyId: t.id,
@@ -1581,7 +1631,7 @@
           syncUI();
           renderSpotifyGrid();
         } catch (_) {
-          showError("Eroare la conectarea cu API-ul Spotify.");
+          showSpotifyError("Nu s-a putut realiza conexiunea către Spotify. Încearcă din nou.");
         }
       }
 
