@@ -806,6 +806,8 @@
         spClientIdSuffix: "soundtube_sp_client_id_suffix",
         spToken: "soundtube_sp_token",
         spTokenExp: "soundtube_sp_token_exp",
+        spRefreshToken: "soundtube_sp_refresh_token",
+        spScopeGranted: "soundtube_sp_scope_granted",
         spVerifier: "soundtube_sp_pkce_verifier",
         spState: "soundtube_sp_pkce_state",
         spInflightCode: "soundtube_sp_inflight_code",
@@ -909,6 +911,9 @@
         spClientId: (localStorage.getItem(STORAGE_KEYS.spClientId) || DEFAULT_SP_CLIENT_ID_PREFIX).trim(),
         spToken: localStorage.getItem(STORAGE_KEYS.spToken) || "",
         spTokenExp: Number(localStorage.getItem(STORAGE_KEYS.spTokenExp) || "0"),
+        spRefreshToken: localStorage.getItem(STORAGE_KEYS.spRefreshToken) || "",
+        spScopeGranted: localStorage.getItem(STORAGE_KEYS.spScopeGranted) || "",
+        spSdkAuthRetried: false,
         spPlaylists: loadArray(STORAGE_KEYS.spPlaylists),
         spEnabledPlaylists: loadJSON(STORAGE_KEYS.spEnabledPlaylists, {}),
         spLastQuery: localStorage.getItem(STORAGE_KEYS.spLastQuery) || "",
@@ -1367,18 +1372,61 @@
         }
       }
 
+      async function spPlayContextOnDevice(contextUri) {
+        if (!isSpConnected() || !state.spSdkDeviceId) return false;
+        try {
+          const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(state.spSdkDeviceId)}`, {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${state.spToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ context_uri: contextUri })
+          });
+          return res.ok || res.status === 204;
+        } catch (_) {
+          return false;
+        }
+      }
+
       function openSpotifyPlaylistEmbed(playlist) {
         showError("");
         pauseYouTubePlayer();
         state.spAudio.pause();
         state.activeEngine = "spotify";
-        els.playPauseBtn.textContent = "▶";
+        state.currentTrack = {
+          id: `sp:playlist:${playlist.id}`,
+          source: "spotify",
+          title: playlist.name,
+          channel: "Playlist Spotify",
+          image: playlist.image || "./logo.png"
+        };
+        state.lastPlayed = { id: `sp:playlist:${playlist.id}`, title: playlist.name, source: "spotify" };
+        localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
         els.dockTitle.textContent = playlist.name;
         els.dockThumb.src = playlist.image || "./logo.png";
-        els.dockStatus.textContent = "Spotify • Redare în player-ul integrat";
-        els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
-        els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
-        els.spEmbedContainer.classList.add("open");
+        initSpotifySdkPlayer();
+
+        const contextUri = `spotify:playlist:${playlist.id}`;
+        if (state.spSdkReady && state.spSdkDeviceId) {
+          spPlayContextOnDevice(contextUri).then(ok => {
+            if (ok) {
+              els.playPauseBtn.textContent = "❚❚";
+              els.dockStatus.textContent = "Spotify Premium • Se redă playlist-ul integral...";
+              els.spEmbedContainer.classList.remove("open");
+              return;
+            }
+            els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
+            els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
+            els.spEmbedContainer.classList.add("open");
+            els.dockStatus.textContent = "Spotify • Redare în player-ul integrat";
+          });
+        } else {
+          els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
+          els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
+          els.spEmbedContainer.classList.add("open");
+          els.dockStatus.textContent = "Spotify • Se inițializează SDK-ul / fallback Embed";
+        }
         switchTab("spotify");
       }
 
@@ -1816,7 +1864,8 @@
           redirect_uri: getRedirectUri(),
           state: oauthState,
           code_challenge_method: "S256",
-          code_challenge: challenge
+          code_challenge: challenge,
+          show_dialog: "true"
         });
         window.location.assign(`https://accounts.spotify.com/authorize?${params.toString()}`);
       }
@@ -1884,8 +1933,22 @@
           state.spTokenExp = Date.now() + Number(data.expires_in || 3600) * 1000;
           localStorage.setItem(STORAGE_KEYS.spToken, state.spToken);
           localStorage.setItem(STORAGE_KEYS.spTokenExp, String(state.spTokenExp));
+          if (data.refresh_token) {
+            state.spRefreshToken = data.refresh_token;
+            localStorage.setItem(STORAGE_KEYS.spRefreshToken, data.refresh_token);
+          }
+          const grantedScope = String(data.scope || "");
+          state.spScopeGranted = grantedScope;
+          localStorage.setItem(STORAGE_KEYS.spScopeGranted, grantedScope);
+          state.spSdkAuthRetried = false;
           clearPkceStorage();
-          showSpotifyError("");
+          const grantedSet = new Set(grantedScope.split(/\s+/).filter(Boolean));
+          const missingScopes = ["streaming", "user-read-playback-state", "user-modify-playback-state"].filter(s => !grantedSet.has(s));
+          if (missingScopes.length) {
+            showSpotifyError(`Token-ul Spotify nu conține scope-urile SDK necesare (${missingScopes.join(", ")}). Verifică aplicația în Spotify Dashboard și reconectează.`);
+          } else {
+            showSpotifyError("");
+          }
           await fetchSpotifyPlaylists();
         } catch (_) {
           showSpotifyError("Eroare de rețea la obținerea token-ului Spotify.");
@@ -1983,12 +2046,19 @@
         if (state.spSdkPlayer) return;
         const player = new window.Spotify.Player({
           name: "Soundtube Web Player",
-          getOAuthToken: cb => { cb(state.spToken); },
+          getOAuthToken: async cb => {
+            if (Date.now() >= state.spTokenExp - 30000 && state.spRefreshToken) {
+              await refreshSpotifyToken();
+            }
+            cb(state.spToken);
+          },
           volume: 0.85
         });
         player.addListener("ready", ({ device_id }) => {
           state.spSdkDeviceId = device_id;
           state.spSdkReady = true;
+          state.spSdkAuthRetried = false;
+          showSpotifyError("");
           els.dockStatus.textContent = "Spotify Premium SDK • Pregătit";
         });
         player.addListener("not_ready", () => {
@@ -2008,7 +2078,16 @@
           }
         });
         player.addListener("initialization_error", ({ message }) => showSpotifyError("SDK init: " + message));
-        player.addListener("authentication_error", ({ message }) => showSpotifyError("SDK auth: " + message));
+        player.addListener("authentication_error", async ({ message }) => {
+          if (!state.spSdkAuthRetried && await refreshSpotifyToken()) {
+            state.spSdkAuthRetried = true;
+            resetSpotifySdkPlayer();
+            initSpotifySdkPlayer();
+            return;
+          }
+          const granted = state.spScopeGranted || "(necunoscut)";
+          showSpotifyError(`SDK auth: ${message}. Scope-uri primite: ${granted}. Apasă Deconectează și Conectează contul Spotify pentru a reautoriza.`);
+        });
         player.addListener("account_error", () => showSpotifyError("Web Playback SDK necesită cont Spotify Premium activ."));
         player.connect();
         state.spSdkPlayer = player;
@@ -2125,10 +2204,56 @@
       });
 
       els.spConnectBtn.addEventListener("click", startSpotifyLogin);
+      function resetSpotifySdkPlayer() {
+        try { state.spSdkPlayer?.disconnect?.(); } catch (_) {}
+        state.spSdkPlayer = null;
+        state.spSdkDeviceId = "";
+        state.spSdkReady = false;
+        state.spSdkAuthRetried = false;
+      }
+
+      async function refreshSpotifyToken() {
+        if (!state.spRefreshToken) return false;
+        const cid = getEffectiveSpClientId();
+        if (!cid) return false;
+        try {
+          const body = new URLSearchParams({
+            client_id: cid,
+            grant_type: "refresh_token",
+            refresh_token: state.spRefreshToken
+          });
+          const res = await fetch("https://accounts.spotify.com/api/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) return false;
+          state.spToken = data.access_token;
+          state.spTokenExp = Date.now() + Number(data.expires_in || 3600) * 1000;
+          localStorage.setItem(STORAGE_KEYS.spToken, state.spToken);
+          localStorage.setItem(STORAGE_KEYS.spTokenExp, String(state.spTokenExp));
+          if (data.refresh_token) {
+            state.spRefreshToken = data.refresh_token;
+            localStorage.setItem(STORAGE_KEYS.spRefreshToken, data.refresh_token);
+          }
+          if (data.scope) {
+            state.spScopeGranted = String(data.scope);
+            localStorage.setItem(STORAGE_KEYS.spScopeGranted, state.spScopeGranted);
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
       els.spDisconnectBtn.addEventListener("click", () => {
-        state.spToken = ""; state.spTokenExp = 0; state.spPlaylists = [];
+        resetSpotifySdkPlayer();
+        state.spToken = ""; state.spTokenExp = 0; state.spRefreshToken = ""; state.spScopeGranted = ""; state.spPlaylists = [];
         localStorage.removeItem(STORAGE_KEYS.spToken);
         localStorage.removeItem(STORAGE_KEYS.spTokenExp);
+        localStorage.removeItem(STORAGE_KEYS.spRefreshToken);
+        localStorage.removeItem(STORAGE_KEYS.spScopeGranted);
         localStorage.removeItem(STORAGE_KEYS.spPlaylists);
         clearPkceStorage();
         clearSpotifyAuthParams();
