@@ -580,6 +580,14 @@
       </div>
 
 
+      <div id="spEmbedContainer" class="glass spotify-embed-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong id="spEmbedTitle">Player Spotify</strong>
+          <button id="spCloseEmbedBtn" class="ghost" type="button" style="padding:6px 12px;font-size:0.82rem">✕ Închide</button>
+        </div>
+        <iframe id="spEmbedFrame" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+
       <div id="spResultsGrid" class="grid"></div>
       <nav id="spPaginationBar" class="pagination" aria-label="Paginare Spotify"></nav>
     </section>
@@ -952,7 +960,11 @@
         spSubTracks: document.getElementById("spSubTracks"),
         spReloadPlaylistsBtn: document.getElementById("spReloadPlaylistsBtn"),
         spErrorBanner: document.getElementById("spErrorBanner"),
-        spResultsGrid: document.getElementById("spResultsGrid"),
+        spEmbedContainer: document.getElementById("spEmbedContainer"),
+        spEmbedTitle: document.getElementById("spEmbedTitle"),
+        spEmbedFrame: document.getElementById("spEmbedFrame"),
+        spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
+
         spPaginationBar: document.getElementById("spPaginationBar"),
         favResultsGrid: document.getElementById("favResultsGrid"),
         favSummaryHint: document.getElementById("favSummaryHint"),
@@ -1394,6 +1406,12 @@
         els.dockThumb.src = playlist.image || "./logo.png";
         initSpotifySdkPlayer();
 
+        if (els.spEmbedTitle && els.spEmbedFrame && els.spEmbedContainer) {
+          els.spEmbedTitle.textContent = playlist.name;
+          els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
+          els.spEmbedContainer.classList.add("open");
+        }
+
         const contextUri = `spotify:playlist:${playlist.id}`;
         if (state.spSdkReady && state.spSdkDeviceId) {
           spPlayContextOnDevice(contextUri).then(ok => {
@@ -1402,12 +1420,13 @@
               els.dockStatus.textContent = "Spotify Premium • Se redă playlist-ul integral...";
               return;
             }
-            els.dockStatus.textContent = "Spotify • Nu s-a putut porni redarea pe SDK";
+            els.dockStatus.textContent = "Spotify • Folosește player-ul embed de mai jos";
           });
         } else {
-          els.dockStatus.textContent = "Spotify • Se inițializează SDK-ul...";
+          els.dockStatus.textContent = "Spotify • Player embed deschis";
         }
         switchTab("spotify");
+        els.spEmbedContainer?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
       }
 
       function renderSpotifyGrid() {
@@ -1826,6 +1845,8 @@
       async function startSpotifyLogin() {
         showError("");
         showSpotifyError("");
+        if (els.spEmbedFrame) els.spEmbedFrame.src = "";
+        els.spEmbedContainer?.classList.remove("open");
         const suffix = els.spClientIdSuffixInput.value.trim().slice(0, 2);
         if (suffix.length !== 2) { showError("Introdu ultimele 2 caractere din Spotify Client ID."); return; }
         state.spClientIdSuffix = suffix;
@@ -2119,6 +2140,10 @@
       els.spSubPlaylists.addEventListener("click", () => { state.spSubTab = "playlists"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spSubTracks.addEventListener("click", () => { state.spSubTab = "tracks"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spReloadPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
+      els.spCloseEmbedBtn?.addEventListener("click", () => {
+        if (els.spEmbedFrame) els.spEmbedFrame.src = "";
+        els.spEmbedContainer?.classList.remove("open");
+      });
 
       els.prevBtn.addEventListener("click", () => playQueueIndex(state.currentIndex - 1));
       els.nextBtn.addEventListener("click", () => playQueueIndex(state.currentIndex + 1));
