@@ -550,6 +550,12 @@
         <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
       </form>
     </div>
+    <div id="spFixedSearchRow" class="search-row" style="display:none">
+      <form id="spSearchForm" class="search-box">
+        <input id="spSearchInput" type="search" placeholder="Caută piese sau playlist-uri..." autocomplete="off" />
+        <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
+      </form>
+    </div>
   </div>
 
   <div class="app">
@@ -566,12 +572,7 @@
     <section id="panelSpotify" class="tab-panel">
       <div id="spErrorBanner" class="sp-error-banner" role="alert"></div>
 
-      <div class="search-row">
-        <form id="spSearchForm" class="search-box">
-          <input id="spSearchInput" type="search" placeholder="Caută piese sau playlist-uri..." autocomplete="off" />
-          <button type="submit" class="search-trigger" title="Caută">🔍<span>Caută</span></button>
-        </form>
-      </div>
+
 
       <div class="subtabs">
         <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist-uri</button>
@@ -586,10 +587,7 @@
           <button id="spCloseEmbedBtn" class="ghost" type="button" style="padding:6px 12px;font-size:0.82rem">✕ Închide</button>
         </div>
         <iframe id="spEmbedFrame" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-        <div id="spEmbedPlaylistsSection" style="display:none;flex-direction:column;gap:8px;margin-top:4px">
-          <div style="font-size:0.84rem;font-weight:700;color:var(--muted)">Playlist-uri favorite (activate din Setări)</div>
-          <div id="spEmbedPlaylistsGrid" class="grid"></div>
-        </div>
+
       </div>
 
       <div id="spResultsGrid" class="grid"></div>
@@ -714,6 +712,16 @@
               <span class="slider"></span>
             </label>
           </div>
+          <div class="toggle-row">
+            <div>
+              <strong>Căutare directă în Spotify</strong>
+              <small>Activează sau dezactivează bara și rezultatele de căutare Spotify (nu afectează playlist-urile).</small>
+            </div>
+            <label class="switch">
+              <input id="spSearchEnabledToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
 
           <div class="toggle-row">
             <div>
@@ -820,7 +828,8 @@
         spEnabledPlaylists: "soundtube_sp_enabled_playlists",
         spLastQuery: "soundtube_sp_last_query",
         spLastTracks: "soundtube_sp_last_tracks",
-        spViewAll: "soundtube_sp_view_all"
+        spViewAll: "soundtube_sp_view_all",
+        spSearchEnabled: "soundtube_sp_search_enabled"
       };
 
       const DEFAULT_PIN = "1234";
@@ -926,6 +935,7 @@
         spSubTab: "playlists",
         spPage: 1,
         spViewAll: localStorage.getItem(STORAGE_KEYS.spViewAll) !== "false",
+        spSearchEnabled: localStorage.getItem(STORAGE_KEYS.spSearchEnabled) !== "false",
         spAudio: new Audio(),
         activeEngine: "youtube",
         spSdkPlayer: null,
@@ -959,6 +969,7 @@
         spSearchForm: document.getElementById("spSearchForm"),
         spSearchInput: document.getElementById("spSearchInput"),
         spViewAllToggle: document.getElementById("spViewAllToggle"),
+        spSearchEnabledToggle: document.getElementById("spSearchEnabledToggle"),
         spViewFilterHint: document.getElementById("spViewFilterHint"),
         spSubPlaylists: document.getElementById("spSubPlaylists"),
         spSubTracks: document.getElementById("spSubTracks"),
@@ -1086,8 +1097,8 @@
         });
         const ytEngine = document.querySelector(".hidden-player-engine");
         const dockEl = document.querySelector(".dock");
-        if (ytEngine) ytEngine.style.display = tab === "spotify" ? "none" : "";
-        if (dockEl) dockEl.style.display = tab === "spotify" ? "none" : "";
+        if (ytEngine) ytEngine.style.display = "";
+        if (dockEl) dockEl.style.display = "";
         if (tab === "youtube") renderYouTubeGrid();
         if (tab === "spotify") renderSpotifyGrid();
         if (tab === "favorites") renderFavoritesGrid();
@@ -1229,8 +1240,13 @@
         els.spViewAllToggle.checked = state.spViewAll;
         els.spViewFilterHint.textContent = state.spViewAll ? "Ascult tot..." : "Ce nu am ascultat încă…";
 
+        if (!state.spSearchEnabled && state.spSubTab === "tracks") {
+          state.spSubTab = "playlists";
+        }
         els.spSubPlaylists.classList.toggle("active", state.spSubTab === "playlists");
         els.spSubTracks.classList.toggle("active", state.spSubTab === "tracks");
+        els.spSubTracks.style.display = state.spSearchEnabled ? "" : "none";
+        if (els.spSearchEnabledToggle) els.spSearchEnabledToggle.checked = state.spSearchEnabled;
 
         const current = state.currentTrack;
         if (current) {
@@ -1443,7 +1459,6 @@
           els.spEmbedTitle.textContent = playlist.name;
           els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
           els.spEmbedContainer.classList.add("open");
-          renderSpotifyEmbedPlaylists(playlist.id);
         }
 
         const contextUri = `spotify:playlist:${playlist.id}`;
@@ -2028,6 +2043,7 @@
       async function searchSpotify(query) {
         showError("");
         showSpotifyError("");
+        if (!state.spSearchEnabled) { showSpotifyError("Căutarea directă în Spotify este dezactivată din Setări."); return; }
         if (!isSpConnected()) { showSpotifyError("Sesiunea Spotify a expirat sau lipsește. Reconectează contul din Setări."); return; }
         try {
           if (Date.now() >= state.spTokenExp - 30000 && state.spRefreshToken) {
@@ -2177,6 +2193,16 @@
         state.spViewAll = els.spViewAllToggle.checked;
         localStorage.setItem(STORAGE_KEYS.spViewAll, String(state.spViewAll));
         state.spPage = 1; syncUI(); renderSpotifyGrid();
+      });
+      els.spSearchEnabledToggle?.addEventListener("change", () => {
+        state.spSearchEnabled = els.spSearchEnabledToggle.checked;
+        localStorage.setItem(STORAGE_KEYS.spSearchEnabled, String(state.spSearchEnabled));
+        if (!state.spSearchEnabled && state.spSubTab === "tracks") {
+          state.spSubTab = "playlists";
+        }
+        syncTopStackLayout();
+        syncUI();
+        renderSpotifyGrid();
       });
       els.spSubPlaylists.addEventListener("click", () => { state.spSubTab = "playlists"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spSubTracks.addEventListener("click", () => { state.spSubTab = "tracks"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
@@ -2360,9 +2386,13 @@
 
       const topStackEl = document.getElementById("topFixedStack");
       const ytFixedSearchRowEl = document.getElementById("ytFixedSearchRow");
+      const spFixedSearchRowEl = document.getElementById("spFixedSearchRow");
       function syncTopStackLayout() {
         if (ytFixedSearchRowEl) {
           ytFixedSearchRowEl.style.display = state.activeTab === "youtube" ? "flex" : "none";
+        }
+        if (spFixedSearchRowEl) {
+          spFixedSearchRowEl.style.display = (state.activeTab === "spotify" && state.spSearchEnabled) ? "flex" : "none";
         }
         if (topStackEl) {
           const h = Math.ceil(topStackEl.getBoundingClientRect().height || 0);
