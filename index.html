@@ -779,6 +779,7 @@
     </div>
   </div>
 
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
   <script>
     (() => {
       const STORAGE_KEYS = {
@@ -818,7 +819,7 @@
       const DEFAULT_SP_CLIENT_ID_PREFIX = "c20bcca71b7849f082239a40fafad5";
       const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
       const PER_PAGE = 6;
-      const SP_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read";
+      const SP_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read streaming user-read-playback-state user-modify-playback-state";
 
       const DEMO_ITEMS = [
         { id: "jfKfPfyJRdk", source: "youtube", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "Audio" },
@@ -914,7 +915,14 @@
         spPage: 1,
         spViewAll: localStorage.getItem(STORAGE_KEYS.spViewAll) !== "false",
         spAudio: new Audio(),
-        activeEngine: "youtube"
+        activeEngine: "youtube",
+        spSdkPlayer: null,
+        spSdkDeviceId: "",
+        spSdkReady: false,
+        spSdkPaused: true,
+        spSdkPositionMs: 0,
+        spSdkDurationMs: 0,
+        spSdkTrackTitle: ""
       };
 
       state.spAudio.preload = "none";
@@ -1558,7 +1566,19 @@
         if (item.source === "spotify" || nid.startsWith("sp:")) {
           state.activeEngine = "spotify";
           if (state.player?.pauseVideo) { try { state.player.pauseVideo(); } catch (_) {} }
-          if (item.previewUrl) {
+          initSpotifySdkPlayer();
+          const trackUri = item.spotifyId ? `spotify:track:${item.spotifyId}` : "";
+          if (trackUri && state.spSdkReady && state.spSdkDeviceId) {
+            spPlayUriOnDevice(trackUri).then(ok => {
+              if (ok) {
+                els.playPauseBtn.textContent = "❚❚";
+                els.dockStatus.textContent = "Spotify Premium • Se redă integral...";
+              } else if (item.previewUrl) {
+                state.spAudio.src = item.previewUrl;
+                state.spAudio.play().catch(() => {});
+              }
+            });
+          } else if (item.previewUrl) {
             state.spAudio.src = item.previewUrl;
             state.spAudio.play().then(() => {
               els.playPauseBtn.textContent = "❚❚";
@@ -1915,6 +1935,64 @@
         }
       }
 
+
+      async function spPlayUriOnDevice(uri) {
+        if (!isSpConnected() || !state.spSdkDeviceId) return false;
+        try {
+          const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(state.spSdkDeviceId)}`, {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${state.spToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ uris: [uri] })
+          });
+          return res.ok || res.status === 204;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function initSpotifySdkPlayer() {
+        if (!isSpConnected() || !window.Spotify || !window.Spotify.Player) return;
+        if (state.spSdkPlayer) return;
+        const player = new window.Spotify.Player({
+          name: "Soundtube Web Player",
+          getOAuthToken: cb => { cb(state.spToken); },
+          volume: 0.85
+        });
+        player.addListener("ready", ({ device_id }) => {
+          state.spSdkDeviceId = device_id;
+          state.spSdkReady = true;
+          els.dockStatus.textContent = "Spotify Premium SDK • Pregătit";
+        });
+        player.addListener("not_ready", () => {
+          state.spSdkReady = false;
+        });
+        player.addListener("player_state_changed", st => {
+          if (!st) return;
+          state.spSdkPaused = Boolean(st.paused);
+          state.spSdkPositionMs = Number(st.position || 0);
+          state.spSdkDurationMs = Number(st.duration || 0);
+          const track = st.track_window?.current_track;
+          if (track && state.activeEngine === "spotify") {
+            state.spSdkTrackTitle = track.name || state.currentTrack?.title || "Spotify";
+            els.dockTitle.textContent = state.spSdkTrackTitle;
+            els.playPauseBtn.textContent = st.paused ? "▶" : "❚❚";
+            els.dockStatus.textContent = st.paused ? "Spotify • Pauză" : "Spotify Premium • Se redă...";
+          }
+        });
+        player.addListener("initialization_error", ({ message }) => showSpotifyError("SDK init: " + message));
+        player.addListener("authentication_error", ({ message }) => showSpotifyError("SDK auth: " + message));
+        player.addListener("account_error", () => showSpotifyError("Web Playback SDK necesită cont Spotify Premium activ."));
+        player.connect();
+        state.spSdkPlayer = player;
+      }
+
+      window.onSpotifyWebPlaybackSDKReady = () => {
+        initSpotifySdkPlayer();
+      };
+
       window.onYouTubeIframeAPIReady = function () {
         const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
         state.player = new YT.Player("ytPlayer", {
@@ -1969,8 +2047,13 @@
       });
       els.playPauseBtn.addEventListener("click", () => {
         if (state.activeEngine === "spotify") {
-          if (state.spAudio.paused) { state.spAudio.play().catch(() => {}); els.playPauseBtn.textContent = "❚❚"; }
-          else { state.spAudio.pause(); els.playPauseBtn.textContent = "▶"; }
+          if (state.spSdkReady && state.spSdkPlayer) {
+            state.spSdkPlayer.togglePlay().catch(() => {});
+          } else if (state.spAudio.paused) {
+            state.spAudio.play().catch(() => {}); els.playPauseBtn.textContent = "❚❚";
+          } else {
+            state.spAudio.pause(); els.playPauseBtn.textContent = "▶";
+          }
         } else if (state.player && state.playerReady) {
           if (state.player.getPlayerState?.() === YT.PlayerState.PLAYING) state.player.pauseVideo();
           else state.player.playVideo();
@@ -2102,6 +2185,7 @@
       if (state.spLastQuery) els.spSearchInput.value = state.spLastQuery;
       (async () => {
         await handleSpotifyCallback();
+        if (isSpConnected()) initSpotifySdkPlayer();
         syncUI();
         if (state.activeTab === "spotify" && !isSpConnected()) {
           switchTab("youtube");
