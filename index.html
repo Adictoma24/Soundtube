@@ -586,6 +586,10 @@
           <button id="spCloseEmbedBtn" class="ghost" type="button" style="padding:6px 12px;font-size:0.82rem">✕ Închide</button>
         </div>
         <iframe id="spEmbedFrame" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div id="spEmbedPlaylistsSection" style="display:none;flex-direction:column;gap:8px;margin-top:4px">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--muted)">Playlist-uri favorite (activate din Setări)</div>
+          <div id="spEmbedPlaylistsGrid" class="grid"></div>
+        </div>
       </div>
 
       <div id="spResultsGrid" class="grid"></div>
@@ -613,7 +617,7 @@
 
         <div id="pinGate">
           <div class="field">
-            <label for="pinInput">Introdu PIN-ul parental (implicit: 1234)</label>
+            <label for="pinInput">Introdu PIN-ul parental</label>
             <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
           </div>
           <button id="unlockBtn" type="button" style="width:100%;margin-top:8px">Deblochează setările</button>
@@ -964,6 +968,8 @@
         spEmbedTitle: document.getElementById("spEmbedTitle"),
         spEmbedFrame: document.getElementById("spEmbedFrame"),
         spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
+        spEmbedPlaylistsSection: document.getElementById("spEmbedPlaylistsSection"),
+        spEmbedPlaylistsGrid: document.getElementById("spEmbedPlaylistsGrid"),
 
         spPaginationBar: document.getElementById("spPaginationBar"),
         favResultsGrid: document.getElementById("favResultsGrid"),
@@ -1388,6 +1394,32 @@
         }
       }
 
+      function renderSpotifyEmbedPlaylists(activePlaylistId = "") {
+        if (!els.spEmbedPlaylistsSection || !els.spEmbedPlaylistsGrid) return;
+        const enabled = getEnabledSpotifyPlaylists();
+        els.spEmbedPlaylistsGrid.innerHTML = "";
+        if (!enabled.length) {
+          els.spEmbedPlaylistsSection.style.display = "none";
+          return;
+        }
+        els.spEmbedPlaylistsSection.style.display = "flex";
+        enabled.forEach(pl => {
+          const item = {
+            id: `sp:playlist:${pl.id}`,
+            source: "spotify",
+            title: pl.name,
+            channel: `${pl.tracksTotal || 0} piese`,
+            image: pl.image || "./logo.png"
+          };
+          const card = createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
+            badge: pl.id === activePlaylistId ? "Activ" : "În Favorite ♥",
+            hideActions: true
+          });
+          if (pl.id === activePlaylistId) card.classList.add("active-card");
+          els.spEmbedPlaylistsGrid.appendChild(card);
+        });
+      }
+
       function openSpotifyPlaylistEmbed(playlist) {
         showError("");
         pauseYouTubePlayer();
@@ -1410,6 +1442,7 @@
           els.spEmbedTitle.textContent = playlist.name;
           els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
           els.spEmbedContainer.classList.add("open");
+          renderSpotifyEmbedPlaylists(playlist.id);
         }
 
         const contextUri = `spotify:playlist:${playlist.id}`;
