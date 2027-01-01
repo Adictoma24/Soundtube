@@ -188,23 +188,6 @@
       .spotify-embed-box iframe { height: 460px; }
     }
 
-    .spotify-embed-box {
-      padding: 14px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .spotify-embed-box.open { display: flex; }
-    .spotify-embed-box iframe {
-      width: 100%;
-      border: none;
-      border-radius: 16px;
-      height: 520px;
-    }
-    @media (max-width: 600px) {
-      .spotify-embed-box iframe { height: 460px; }
-    }
-
     .sp-error-banner {
       border: 1px solid rgba(239, 68, 68, 0.55);
       background: rgba(127, 29, 29, 0.45);
@@ -621,6 +604,8 @@
         spToken: "soundtube_sp_token",
         spTokenExp: "soundtube_sp_token_exp",
         spVerifier: "soundtube_sp_pkce_verifier",
+        spState: "soundtube_sp_pkce_state",
+        spInflightCode: "soundtube_sp_inflight_code",
         spPlaylists: "soundtube_sp_playlists",
         spEnabledPlaylists: "soundtube_sp_enabled_playlists",
         spLastQuery: "soundtube_sp_last_query",
@@ -690,9 +675,8 @@
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(initialHistory));
 
       const state = {
-        activeTab: "youtube", // youtube | spotify | favorites | settings
+        activeTab: "youtube",
         settingsUnlocked: false,
-        // YouTube
         apiKeySuffix: (localStorage.getItem(STORAGE_KEYS.apiKeySuffix) || "").trim().slice(0, 2),
         apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || DEFAULT_API_KEY_PREFIX,
         under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
@@ -707,7 +691,6 @@
         })(),
         ytViewAll: localStorage.getItem(STORAGE_KEYS.viewAll) !== "false",
         searchLimit: Math.min(30, Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.searchLimit) || "24"))),
-        // Common
         favorites: initialFavorites,
         dislikes: initialDislikes,
         history: initialHistory,
@@ -719,7 +702,6 @@
         playerReady: false,
         autoplay: localStorage.getItem(STORAGE_KEYS.autoplay) !== "false",
         isSeeking: false,
-        // Spotify
         spClientIdSuffix: (localStorage.getItem(STORAGE_KEYS.spClientIdSuffix) || "").trim().slice(0, 2),
         spClientId: (localStorage.getItem(STORAGE_KEYS.spClientId) || DEFAULT_SP_CLIENT_ID_PREFIX).trim(),
         spToken: localStorage.getItem(STORAGE_KEYS.spToken) || "",
@@ -728,18 +710,17 @@
         spEnabledPlaylists: loadJSON(STORAGE_KEYS.spEnabledPlaylists, {}),
         spLastQuery: localStorage.getItem(STORAGE_KEYS.spLastQuery) || "",
         spTracks: loadArray(STORAGE_KEYS.spLastTracks),
-        spSubTab: "playlists", // playlists | tracks
+        spSubTab: "playlists",
         spPage: 1,
         spViewAll: localStorage.getItem(STORAGE_KEYS.spViewAll) !== "false",
         spAudio: new Audio(),
-        activeEngine: "youtube" // youtube | spotify
+        activeEngine: "youtube"
       };
 
       state.spAudio.preload = "none";
 
       const els = {
         lastPlayed: document.getElementById("lastPlayed"),
-        // Tabs & Panels
         tabYouTube: document.getElementById("tabYouTube"),
         tabSpotify: document.getElementById("tabSpotify"),
         tabFavorites: document.getElementById("tabFavorites"),
@@ -749,14 +730,12 @@
         panelSpotify: document.getElementById("panelSpotify"),
         panelFavorites: document.getElementById("panelFavorites"),
         panelSettings: document.getElementById("panelSettings"),
-        // YouTube
         ytSearchForm: document.getElementById("ytSearchForm"),
         ytSearchInput: document.getElementById("ytSearchInput"),
         ytViewAllToggle: document.getElementById("ytViewAllToggle"),
         ytViewFilterHint: document.getElementById("ytViewFilterHint"),
         ytResultsGrid: document.getElementById("ytResultsGrid"),
         ytPaginationBar: document.getElementById("ytPaginationBar"),
-        // Spotify
         spSearchForm: document.getElementById("spSearchForm"),
         spSearchInput: document.getElementById("spSearchInput"),
         spViewAllToggle: document.getElementById("spViewAllToggle"),
@@ -771,10 +750,8 @@
         spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
         spResultsGrid: document.getElementById("spResultsGrid"),
         spPaginationBar: document.getElementById("spPaginationBar"),
-        // Favorites
         favResultsGrid: document.getElementById("favResultsGrid"),
         favSummaryHint: document.getElementById("favSummaryHint"),
-        // Dock
         dockThumb: document.getElementById("dockThumb"),
         dockTitle: document.getElementById("dockTitle"),
         dockStatus: document.getElementById("dockStatus"),
@@ -787,7 +764,6 @@
         seekBar: document.getElementById("seekBar"),
         currentTimeLabel: document.getElementById("currentTimeLabel"),
         durationLabel: document.getElementById("durationLabel"),
-        // Settings
         pinGate: document.getElementById("pinGate"),
         pinInput: document.getElementById("pinInput"),
         unlockBtn: document.getElementById("unlockBtn"),
@@ -860,7 +836,6 @@
       }
 
       function switchTab(tab) {
-        // NU oprim redarea curenta!
         state.activeTab = tab;
         const map = {
           youtube: [els.tabYouTube, els.panelYouTube],
@@ -1016,7 +991,6 @@
         }
       }
 
-      // ===== RENDER YOUTUBE =====
       function renderPagination(container, totalItems, currentPage, onPage) {
         container.innerHTML = "";
         if (totalItems <= PER_PAGE) return;
@@ -1103,7 +1077,6 @@
         });
       }
 
-      // ===== RENDER SPOTIFY =====
       function stopSpotifyEmbed() {
         els.spEmbedContainer.classList.remove("open");
         els.spEmbedFrame.src = "about:blank";
@@ -1171,7 +1144,6 @@
           return;
         }
 
-        // Tracks search results
         const base = state.spTracks.filter(x => !isDisliked(x.id));
         const fullList = state.spViewAll ? base : base.filter(x => !isInRecentHistory(x.id));
         if (!fullList.length) {
@@ -1196,7 +1168,6 @@
         });
       }
 
-      // ===== RENDER FAVORITE =====
       function renderFavoritesGrid() {
         els.favResultsGrid.innerHTML = "";
         const enabledPlaylists = getEnabledSpotifyPlaylists();
@@ -1231,7 +1202,6 @@
         });
       }
 
-      // ===== RENDER HISTORY & SPOTIFY PLAYLISTS IN SETTINGS =====
       function renderHistory() {
         state.history = pruneHistory(state.history);
         localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
@@ -1301,7 +1271,6 @@
         });
       }
 
-      // ===== FAVORITE / DISLIKE =====
       function toggleFavorite(item) {
         const nid = normalizeId(item.id);
         if (isDisliked(nid)) return;
@@ -1344,7 +1313,6 @@
         if (state.settingsUnlocked) renderHistory();
       }
 
-      // ===== PLAYBACK (persista intre tab-uri) =====
       function playQueueIndex(idx) {
         if (!state.playQueue.length) return;
         state.currentIndex = (idx + state.playQueue.length) % state.playQueue.length;
@@ -1421,7 +1389,6 @@
         }
       }, 500);
 
-      // ===== YOUTUBE API SEARCH =====
       function isAllowedForAge(item, contentRating = {}) {
         if (!state.under10) return true;
         if (contentRating.ytRating === "ytAgeRestricted") return false;
@@ -1503,7 +1470,6 @@
         renderYouTubeGrid();
       }
 
-      // ===== SPOTIFY OAUTH PKCE + API =====
       function getRedirectUri() {
         return window.location.origin + window.location.pathname;
       }
@@ -1519,8 +1485,42 @@
         return { verifier, challenge };
       }
 
+      function clearSpotifyAuthParams() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("code");
+        url.searchParams.delete("state");
+        url.searchParams.delete("error");
+        const clean = url.pathname + url.search + url.hash;
+        window.history.replaceState({}, document.title, clean || getRedirectUri());
+      }
+
+      function writePkceValue(key, value) {
+        try { sessionStorage.setItem(key, value); } catch (_) {}
+        try { localStorage.setItem(key, value); } catch (_) {}
+      }
+
+      function readPkceValue(key) {
+        try {
+          const s = sessionStorage.getItem(key);
+          if (s) return s;
+        } catch (_) {}
+        try {
+          return localStorage.getItem(key) || "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function clearPkceStorage() {
+        [STORAGE_KEYS.spVerifier, STORAGE_KEYS.spState].forEach(k => {
+          try { sessionStorage.removeItem(k); } catch (_) {}
+          try { localStorage.removeItem(k); } catch (_) {}
+        });
+      }
+
       async function startSpotifyLogin() {
         showError("");
+        showSpotifyError("");
         const suffix = els.spClientIdSuffixInput.value.trim().slice(0, 2);
         if (suffix.length !== 2) { showError("Introdu ultimele 2 caractere din Spotify Client ID."); return; }
         state.spClientIdSuffix = suffix;
@@ -1528,25 +1528,60 @@
         const cid = getEffectiveSpClientId();
         if (!cid) { showError("Spotify Client ID invalid."); return; }
         const { verifier, challenge } = await generatePKCE();
-        localStorage.setItem(STORAGE_KEYS.spVerifier, verifier);
+        const stateBytes = new Uint8Array(16);
+        crypto.getRandomValues(stateBytes);
+        const oauthState = Array.from(stateBytes, b => b.toString(16).padStart(2, "0")).join("");
+        writePkceValue(STORAGE_KEYS.spVerifier, verifier);
+        writePkceValue(STORAGE_KEYS.spState, oauthState);
         const params = new URLSearchParams({
           response_type: "code",
           client_id: cid,
           scope: SP_SCOPES,
           redirect_uri: getRedirectUri(),
+          state: oauthState,
           code_challenge_method: "S256",
           code_challenge: challenge
         });
-        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+        window.location.assign(`https://accounts.spotify.com/authorize?${params.toString()}`);
       }
 
       async function handleSpotifyCallback() {
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get("code");
+        const returnedState = urlParams.get("state") || "";
+        const authError = urlParams.get("error") || "";
+
+        if (authError) {
+          clearPkceStorage();
+          clearSpotifyAuthParams();
+          showSpotifyError(`Autentificarea Spotify a eșuat: ${authError}`);
+          return;
+        }
         if (!code) return;
-        const verifier = localStorage.getItem(STORAGE_KEYS.spVerifier) || "";
+
+        const expectedState = readPkceValue(STORAGE_KEYS.spState);
+        if (expectedState && returnedState !== expectedState) {
+          clearPkceStorage();
+          clearSpotifyAuthParams();
+          showSpotifyError("Sesiunea OAuth Spotify nu a putut fi validată (state mismatch). Încearcă din nou.");
+          return;
+        }
+
+        try {
+          if (sessionStorage.getItem(STORAGE_KEYS.spInflightCode) === code) {
+            return;
+          }
+          sessionStorage.setItem(STORAGE_KEYS.spInflightCode, code);
+        } catch (_) {}
+
+        const verifier = readPkceValue(STORAGE_KEYS.spVerifier);
         const cid = getEffectiveSpClientId();
-        if (!verifier || !cid) return;
+        if (!verifier || !cid) {
+          try { sessionStorage.removeItem(STORAGE_KEYS.spInflightCode); } catch (_) {}
+          showSpotifyError("Lipsește verificatorul PKCE după redirect. Reconectează contul Spotify din Setări.");
+          return;
+        }
+
         try {
           const body = new URLSearchParams({
             client_id: cid,
@@ -1561,15 +1596,23 @@
             body
           });
           const data = await res.json();
-          if (data.access_token) {
-            state.spToken = data.access_token;
-            state.spTokenExp = Date.now() + Number(data.expires_in || 3600) * 1000;
-            localStorage.setItem(STORAGE_KEYS.spToken, state.spToken);
-            localStorage.setItem(STORAGE_KEYS.spTokenExp, String(state.spTokenExp));
-            window.history.replaceState({}, document.title, getRedirectUri());
-            await fetchSpotifyPlaylists();
+          if (!res.ok || !data.access_token) {
+            showSpotifyError(data.error_description || data.error || "Nu s-a putut finaliza schimbul de token Spotify.");
+            return;
           }
-        } catch (_) {}
+          state.spToken = data.access_token;
+          state.spTokenExp = Date.now() + Number(data.expires_in || 3600) * 1000;
+          localStorage.setItem(STORAGE_KEYS.spToken, state.spToken);
+          localStorage.setItem(STORAGE_KEYS.spTokenExp, String(state.spTokenExp));
+          clearPkceStorage();
+          showSpotifyError("");
+          await fetchSpotifyPlaylists();
+        } catch (_) {
+          showSpotifyError("Eroare de rețea la obținerea token-ului Spotify.");
+        } finally {
+          try { sessionStorage.removeItem(STORAGE_KEYS.spInflightCode); } catch (_) {}
+          clearSpotifyAuthParams();
+        }
       }
 
       async function fetchSpotifyPlaylists() {
@@ -1637,7 +1680,6 @@
         }
       }
 
-      // ===== YOUTUBE IFRAME API =====
       window.onYouTubeIframeAPIReady = function () {
         const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
         state.player = new YT.Player("ytPlayer", {
@@ -1658,7 +1700,6 @@
       ytTag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(ytTag);
 
-      // ===== EVENTS =====
       els.tabYouTube.addEventListener("click", () => switchTab("youtube"));
       els.tabSpotify.addEventListener("click", () => switchTab("spotify"));
       els.tabFavorites.addEventListener("click", () => switchTab("favorites"));
@@ -1708,7 +1749,6 @@
         state.isSeeking = false;
       });
 
-      // Settings PIN
       els.unlockBtn.addEventListener("click", () => {
         const expected = (localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN).trim();
         if (els.pinInput.value.trim() === expected) {
@@ -1747,6 +1787,9 @@
         localStorage.removeItem(STORAGE_KEYS.spToken);
         localStorage.removeItem(STORAGE_KEYS.spTokenExp);
         localStorage.removeItem(STORAGE_KEYS.spPlaylists);
+        clearPkceStorage();
+        clearSpotifyAuthParams();
+        showSpotifyError("");
         syncUI(); renderSpotifySettingsPlaylists(); renderSpotifyGrid(); renderFavoritesGrid();
       });
       els.spFetchPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
@@ -1801,12 +1844,16 @@
         showError("");
       });
 
-      // Init
       if (state.lastQuery) els.ytSearchInput.value = state.lastQuery;
       if (state.spLastQuery) els.spSearchInput.value = state.spLastQuery;
-      handleSpotifyCallback();
-      syncUI();
-      renderYouTubeGrid();
+      (async () => {
+        await handleSpotifyCallback();
+        syncUI();
+        renderYouTubeGrid();
+        if (state.activeTab === "spotify") renderSpotifyGrid();
+        if (state.activeTab === "favorites") renderFavoritesGrid();
+        if (state.settingsUnlocked) renderSpotifySettingsPlaylists();
+      })();
     })();
   </script>
 </body>
