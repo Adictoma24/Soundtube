@@ -12,10 +12,13 @@
     :root {
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --border: rgba(255, 255, 255, 0.32);
+      --border: rgba(255, 255, 255, 0.28);
       --ok: #34c759;
       --warn: #f59e0b;
       --err: #ef4444;
+      --spotify: #1db954;
+      --youtube: #ff0000;
+      --star: #facc15;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -31,10 +34,10 @@
         radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.14), transparent 45%),
         radial-gradient(circle at 82% 22%, rgba(148, 163, 184, 0.16), transparent 50%),
         linear-gradient(165deg, #1b2232, #252d40 55%, #161c2a);
-      padding: 14px 14px 235px;
+      padding: 14px 14px 210px;
     }
 
-    .app { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .app { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
     .glass {
       position: relative;
@@ -44,7 +47,7 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.35),
         0 14px 32px rgba(0, 0, 0, 0.28);
     }
 
@@ -61,7 +64,7 @@
       width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
       background: rgba(255,255,255,0.92); border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; font-weight: 600; }
+    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; font-weight: 700; }
     .brand .sub { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -75,15 +78,17 @@
       padding: 10px 14px;
     }
 
-    button { cursor: pointer; font-weight: 600; transition: transform 0.08s ease, background 0.15s ease; }
+    button { cursor: pointer; font-weight: 600; transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease; }
     button:active { transform: scale(0.97); }
     button:hover { background: rgba(255, 255, 255, 0.17); }
     button.ghost { background: rgba(255, 255, 255, 0.04); }
+    button.spotify-btn { background: rgba(29, 185, 84, 0.25); border-color: rgba(29, 185, 84, 0.7); }
+    button.spotify-btn:hover { background: rgba(29, 185, 84, 0.36); }
 
     .fav-btn.is-fav, #dockFavBtn.is-fav {
-      background: rgba(251, 113, 133, 0.28);
-      border-color: rgba(251, 113, 133, 0.75);
-      color: #ffe4e6;
+      background: rgba(250, 204, 21, 0.24);
+      border-color: rgba(250, 204, 21, 0.75);
+      color: #fef08a;
     }
     .dislike-btn.is-disliked, #dockDislikeBtn.is-disliked {
       background: rgba(239, 68, 68, 0.32);
@@ -91,29 +96,43 @@
       color: #fecaca;
     }
 
+    /* 4 main tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tabs button {
+      padding: 12px 10px;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .tab-icon { width: 19px; height: 19px; flex-shrink: 0; display: block; }
+    .tabs button.active, .page-btn.active, .age-preset.active, .subtab-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 14px; }
+    .tab-panel.active { display: flex; }
+
     .search-box {
       display: flex; gap: 10px; padding: 6px; border-radius: 22px;
       background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); backdrop-filter: blur(32px);
     }
     .search-box input {
-      flex: 1; min-width: 0; font-size: 1.05rem; padding: 13px 16px;
+      flex: 1; min-width: 0; font-size: 1.02rem; padding: 12px 16px;
       border-radius: 16px; border: 1px solid rgba(255,255,255,0.18); background: rgba(15, 23, 42, 0.32);
     }
-    .search-box button { font-size: 1rem; padding: 13px 20px; border-radius: 16px; flex-shrink: 0; }
-
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tabs button {
-      padding: 12px; font-size: 0.96rem;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .tab-icon { width: 18px; height: 18px; flex-shrink: 0; display: block; }
-    .tabs button.active, .page-btn.active, .age-preset.active {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.6);
-    }
-
-    .age-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-    .age-preset { padding: 6px 11px; font-size: 0.8rem; border-radius: 999px; }
+    .search-box button { font-size: 0.98rem; padding: 12px 18px; border-radius: 16px; flex-shrink: 0; }
 
     .view-toolbar {
       display: flex; align-items: center; justify-content: space-between;
@@ -121,42 +140,53 @@
     }
     .view-toolbar small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .subtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .subtab-btn { padding: 8px 14px; font-size: 0.86rem; border-radius: 999px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 
     .card {
       padding: 10px; display: flex; flex-direction: column; gap: 8px; position: relative;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .card.active-card { border-color: rgba(255, 255, 255, 0.75); }
+    .card.active-card { border-color: rgba(255, 255, 255, 0.8); }
     .thumb-wrap {
       position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16/9;
       background: rgba(0,0,0,0.35); cursor: pointer;
     }
+    .thumb-wrap.square { aspect-ratio: 1/1; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .badge {
       position: absolute; top: 8px; left: 8px;
-      background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.22);
-      padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(15,23,42,0.82); border: 1px solid rgba(255,255,255,0.22);
+      padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700;
     }
+    .badge.sp { background: rgba(29,185,84,0.88); color: #052e16; border-color: rgba(255,255,255,0.3); }
+    .badge.yt { background: rgba(220,38,38,0.88); color: #fff; border-color: rgba(255,255,255,0.3); }
+
     .card-footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .card-info { min-width: 0; flex: 1; cursor: pointer; }
     .card-title { font-size: 0.94rem; font-weight: 600; line-height: 1.3; }
     .card-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .card-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .icon-btn { padding: 7px 9px; font-size: 1rem; border-radius: 12px; }
+    .icon-btn { padding: 7px 9px; font-size: 0.98rem; border-radius: 12px; }
+
+    .spotify-embed-box {
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spotify-embed-box.open { display: flex; }
+    .spotify-embed-box iframe { width: 100%; border: none; border-radius: 14px; min-height: 152px; }
 
     .hidden-player-engine {
       position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; bottom: 0;
     }
 
-    .footer-settings { display: flex; justify-content: center; margin-top: 2px; }
-    .footer-settings button {
-      font-size: 0.82rem; color: var(--muted); padding: 6px 14px; border-radius: 999px;
-    }
-
     .dock {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30;
-      max-width: 780px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      max-width: 820px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
       border-radius: 26px;
     }
     .dock-top { display: flex; align-items: center; gap: 10px; }
@@ -180,12 +210,14 @@
 
     .pagination {
       display: flex; align-items: center; justify-content: center; gap: 10px;
-      margin-top: 6px; margin-bottom: 18px; flex-wrap: wrap;
+      margin-top: 6px; margin-bottom: 12px; flex-wrap: wrap;
     }
 
+    /* Settings panel */
+    .settings-card { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
     .status-bar {
       padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.34); border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem; flex-wrap: wrap;
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--warn); }
     .dot.ok { background: var(--ok); }
@@ -196,14 +228,11 @@
     }
     .error-banner.show { display: block; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.55); backdrop-filter: blur(14px);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 540px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 90dvh; overflow-y: auto; }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; }
     .field input { background: rgba(15,23,42,0.38); }
+
+    .age-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .age-preset { padding: 6px 11px; font-size: 0.8rem; border-radius: 999px; }
 
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -211,7 +240,6 @@
     }
     .toggle-row small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
 
-    /* macOS System Settings switch */
     .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -228,11 +256,17 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-    .switch input:checked + .slider {
-      background: #34c759;
-      border-color: rgba(52, 199, 89, 0.7);
-    }
+    .switch input:checked + .slider { background: #34c759; border-color: rgba(52, 199, 89, 0.7); }
     .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .sp-pl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 12px; border-radius: 14px; background: rgba(15,23,42,0.3); border: 1px solid var(--border);
+    }
+    .sp-pl-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sp-pl-info img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+    .sp-pl-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-pl-meta { font-size: 0.74rem; color: var(--muted); }
 
     .history-box { display: flex; flex-direction: column; gap: 8px; }
     .history-item {
@@ -246,6 +280,7 @@
       background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.6);
       color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
+    .section-heading { font-size: 0.96rem; font-weight: 700; margin: 4px 0 0; display: flex; align-items: center; gap: 8px; }
   </style>
 </head>
 <body>
@@ -266,54 +301,242 @@
       </div>
     </header>
 
-    <form id="searchForm" class="search-box">
-      <input id="searchInput" type="search" placeholder="Caută povești sau cântece..." autocomplete="off" />
-      <button type="submit">🔍 Caută</button>
-    </form>
-
-    <div class="tabs">
-      <button id="tabDiscover" class="active" type="button">
+    <!-- 4 TAB-URI PRINCIPALE -->
+    <nav class="tabs" aria-label="Navigare principală">
+      <button id="tabYouTube" class="active" type="button">
         <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="2" y="4.5" width="20" height="15" rx="4.2" fill="#FF0000" />
           <polygon points="10,8.6 16,12 10,15.4" fill="#FFFFFF" />
         </svg>
-        <span>Povești</span>
+        <span>YouTube</span>
       </button>
-      <button id="tabFavorites" type="button">
+      <button id="tabSpotify" type="button">
         <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="10" fill="#1DB954" />
           <path d="M7.2 9.4c3.4-.9 6.6-.7 9.9.9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" />
           <path d="M8.1 12.6c2.8-.7 5.4-.5 8.1.7" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none" />
           <path d="M9 15.5c2.2-.5 4.2-.4 6.2.6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" fill="none" />
         </svg>
+        <span>Spotify</span>
+      </button>
+      <button id="tabFavorites" type="button">
+        <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5z" fill="#FACC15" />
+        </svg>
         <span id="tabFavoritesLabel">Favorite (0)</span>
       </button>
-    </div>
+      <button id="tabSettings" type="button">
+        <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.14 7.14 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.05.71 1.63.94l.36 2.54c.05.24.25.42.5.42h3.84c.25 0 .45-.18.5-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z" fill="#CBD5E1"/>
+        </svg>
+        <span>Setări</span>
+      </button>
+    </nav>
 
-    <div class="glass view-toolbar">
-      <div>
-        <strong>Ce ascult …</strong>
-        <small id="viewFilterHint">Ascult tot...</small>
+    <!-- PANEL YOUTUBE -->
+    <section id="panelYouTube" class="tab-panel active">
+      <form id="ytSearchForm" class="search-box">
+        <input id="ytSearchInput" type="search" placeholder="Caută povești sau cântece pe YouTube..." autocomplete="off" />
+        <button type="submit">🔍 Caută</button>
+      </form>
+
+      <div class="glass view-toolbar">
+        <div>
+          <strong>Ce ascult …</strong>
+          <small id="ytViewFilterHint">Ascult tot...</small>
+        </div>
+        <label class="switch">
+          <input id="ytViewAllToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
       </div>
-      <label class="switch">
-        <input id="viewAllToggle" type="checkbox" checked />
-        <span class="slider"></span>
-      </label>
-    </div>
 
-    <section id="resultsGrid" class="grid"></section>
-    <nav id="paginationBar" class="pagination" aria-label="Paginare rezultate"></nav>
+      <div id="ytResultsGrid" class="grid"></div>
+      <nav id="ytPaginationBar" class="pagination" aria-label="Paginare YouTube"></nav>
+    </section>
+
+    <!-- PANEL SPOTIFY -->
+    <section id="panelSpotify" class="tab-panel">
+      <form id="spSearchForm" class="search-box">
+        <input id="spSearchInput" type="search" placeholder="Caută piese sau playlist-uri pe Spotify..." autocomplete="off" />
+        <button type="submit" class="spotify-btn">🔍 Caută</button>
+      </form>
+
+      <div class="glass view-toolbar">
+        <div>
+          <strong>Ce ascult …</strong>
+          <small id="spViewFilterHint">Ascult tot...</small>
+        </div>
+        <label class="switch">
+          <input id="spViewAllToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="subtabs">
+        <button id="spSubPlaylists" class="subtab-btn active" type="button">Playlist-uri</button>
+        <button id="spSubTracks" class="subtab-btn" type="button">Rezultate căutare</button>
+        <button id="spReloadPlaylistsBtn" class="ghost subtab-btn" type="button">↻ Reîncarcă playlist-uri</button>
+      </div>
+
+      <div id="spEmbedContainer" class="glass spotify-embed-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong id="spEmbedTitle">Playlist Spotify</strong>
+          <button id="spCloseEmbedBtn" class="ghost" type="button" style="padding:5px 10px">✕</button>
+        </div>
+        <iframe id="spEmbedFrame" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+
+      <div id="spResultsGrid" class="grid"></div>
+      <nav id="spPaginationBar" class="pagination" aria-label="Paginare Spotify"></nav>
+    </section>
+
+    <!-- PANEL FAVORITE -->
+    <section id="panelFavorites" class="tab-panel">
+      <div class="glass view-toolbar">
+        <div>
+          <strong>Favorite (YouTube + Playlist-uri Spotify activate)</strong>
+          <small id="favSummaryHint">Toate elementele favorite din ambele platforme</small>
+        </div>
+      </div>
+      <div id="favResultsGrid" class="grid"></div>
+    </section>
+
+    <!-- PANEL SETARI PARINTE -->
+    <section id="panelSettings" class="tab-panel">
+      <div class="glass settings-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Setări părinți — Soundtube</strong>
+          <button id="lockSettingsBtn" class="ghost" type="button" style="display:none;padding:6px 12px;font-size:0.8rem">🔒 Blochează</button>
+        </div>
+
+        <div id="pinGate">
+          <div class="field">
+            <label for="pinInput">Introdu PIN-ul parental (implicit: 1234)</label>
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
+          </div>
+          <button id="unlockBtn" type="button" style="width:100%;margin-top:8px">Deblochează setările</button>
+        </div>
+
+        <div id="settingsBody" style="display:none;flex-direction:column;gap:14px">
+          <div class="status-bar">
+            <div><span id="ytModeDot" class="dot"></span><span id="ytModeLabel">YouTube: Mod demo</span></div>
+            <div><span id="spModeDot" class="dot"></span><span id="spModeLabel">Spotify: Deconectat</span></div>
+            <div id="kidsFilterBadge" style="color:var(--muted)">Sub 10 ani: ON</div>
+          </div>
+
+          <div id="errorBanner" class="error-banner"></div>
+
+          <!-- SECTIUNE SPOTIFY -->
+          <div class="section-heading">
+            <span>Conectare cont Spotify</span>
+          </div>
+          <div class="field">
+            <label for="spClientIdInput">Spotify Client ID (din Spotify Developer Dashboard)</label>
+            <input id="spClientIdInput" type="text" placeholder="ex: 4a1b2c3d4e5f..." autocomplete="off" />
+            <small id="spRedirectHint" style="color:var(--muted);font-size:0.74rem"></small>
+          </div>
+          <div class="row">
+            <button id="spConnectBtn" type="button" class="spotify-btn">Conectează contul Spotify</button>
+            <button id="spDisconnectBtn" type="button" class="ghost">Deconectează</button>
+            <button id="spFetchPlaylistsBtn" type="button" class="ghost">↻ Adu playlist-urile mele</button>
+          </div>
+
+          <div class="field">
+            <label>Playlist-uri proprii din librăria Spotify (toggle pentru vizibilitate în Favorite)</label>
+            <div id="spSettingsPlaylists" class="history-box">
+              <div class="history-item">Conectează contul Spotify pentru a încărca playlist-urile tale.</div>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0" />
+
+          <!-- SECTIUNE YOUTUBE -->
+          <div class="section-heading"><span>Configurare YouTube</span></div>
+          <div class="field">
+            <label for="apiKeySuffixInput">YouTube Data API v3 Key (prefix implicit + ultimele 2 caractere)</label>
+            <div class="row" style="gap:8px;align-items:stretch">
+              <input id="apiKeyPrefixInput" type="text" readonly value="AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_" style="flex:1;min-width:190px;opacity:0.85;cursor:default" />
+              <input id="apiKeySuffixInput" type="text" maxlength="2" placeholder="XX" autocomplete="off" style="width:76px;text-align:center;font-weight:700;letter-spacing:2px;text-transform:uppercase" />
+            </div>
+            <small id="apiKeyPreview" style="color:var(--muted);font-size:0.74rem"></small>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Filtru copii (vârstă configurabilă)</strong>
+              <small>Sub 13 ani: safeSearch strict + filtru extins; 13–16: moderat; 17+: doar restricționat 18+.</small>
+            </div>
+            <label class="switch">
+              <input id="under10Toggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="maxAgeInput">Vârsta maximă pentru filtrare (1–17 ani)</label>
+            <input id="maxAgeInput" type="number" min="1" max="17" step="1" placeholder="10" />
+            <div class="age-presets" role="group" aria-label="Preset-uri vârstă">
+              <button type="button" class="age-preset" data-age="7">7 ani</button>
+              <button type="button" class="age-preset" data-age="10">10 ani</button>
+              <button type="button" class="age-preset" data-age="13">13 ani</button>
+              <button type="button" class="age-preset" data-age="16">16 ani</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Afișează clipuri demo la pornire</strong>
+              <small>Implicit oprit: la deschidere rămâne doar căutarea și Favoritele.</small>
+            </div>
+            <label class="switch">
+              <input id="showDemoToggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="searchLimitInput">Număr rezultate „ascultabile” la căutare (1–30)</label>
+            <input id="searchLimitInput" type="number" min="1" max="30" step="1" placeholder="24" />
+          </div>
+
+          <div class="field">
+            <label for="newPinInput">Schimbă PIN-ul parental (opțional, 4–8 cifre)</label>
+            <div class="row" style="gap:8px">
+              <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nou" style="flex:1;min-width:120px" />
+              <input id="confirmPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmă PIN-ul" style="flex:1;min-width:120px" />
+            </div>
+            <small id="pinFeedback" style="color:var(--muted);font-size:0.76rem"></small>
+          </div>
+
+          <div class="row" style="justify-content:flex-end">
+            <button id="clearKeyBtn" class="ghost" type="button">Șterge cheia YT</button>
+            <button id="saveSettingsBtn" type="button">Salvează setările</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0" />
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong>Jurnal link-uri (7 zile + Dislike permanent)</strong>
+            <button id="clearHistoryBtn" class="ghost" type="button" style="padding:6px 10px;font-size:0.78rem">Golește jurnalul</button>
+          </div>
+          <div id="historyList" class="history-box"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <!-- MOTOR AUDIO YOUTUBE (persista intre tab-uri) -->
   <div class="hidden-player-engine" aria-hidden="true">
     <div id="ytPlayer"></div>
   </div>
 
+  <!-- DOCK PLAYER GLOBAL -->
   <div class="glass dock">
     <div class="dock-top">
       <img id="dockThumb" class="dock-thumb" src="./logo.png" alt="" />
       <div class="dock-info">
-        <div id="dockTitle" class="dock-title">Alege o poveste</div>
+        <div id="dockTitle" class="dock-title">Alege o poveste sau o melodie</div>
         <div id="dockStatus" class="dock-status">Pregătit</div>
       </div>
       <div class="row">
@@ -321,7 +544,7 @@
         <button id="playPauseBtn" type="button" aria-label="Play/Pauză">▶</button>
         <button id="nextBtn" type="button" aria-label="Următor">⏭</button>
         <button id="autoplayBtn" type="button" aria-pressed="true" title="Autoplay">Auto: ON</button>
-        <button id="dockFavBtn" type="button" aria-label="Favorit">♡</button>
+        <button id="dockFavBtn" type="button" aria-label="Favorit">☆</button>
         <button id="dockDislikeBtn" class="dislike-btn" type="button" aria-label="Dislike">👎</button>
       </div>
     </div>
@@ -329,104 +552,6 @@
       <span id="currentTimeLabel" class="dock-time">0:00</span>
       <input id="seekBar" class="scrubber-range" type="range" min="0" max="100" value="0" step="1" aria-label="Derulare" />
       <span id="durationLabel" class="dock-time">0:00</span>
-    </div>
-    <div class="footer-settings">
-      <button id="openSettingsBtn" type="button">⚙️ Setări (părinți)</button>
-    </div>
-  </div>
-
-  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="glass modal">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong>Setări părinți — Soundtube</strong>
-        <button id="closeSettingsBtn" class="ghost" type="button">✕</button>
-      </div>
-
-      <div id="pinGate">
-        <div class="field">
-          <label for="pinInput">Introdu PIN-ul parental</label>
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
-        </div>
-        <button id="unlockBtn" type="button" style="width:100%;margin-top:8px">Deblochează</button>
-      </div>
-
-      <div id="settingsBody" style="display:none;flex-direction:column;gap:12px">
-        <div class="status-bar">
-          <div><span id="modeDot" class="dot"></span><span id="modeLabel">Mod local / demo</span></div>
-          <div id="kidsFilterBadge" style="color:var(--muted)">Sub 10 ani: ON</div>
-        </div>
-
-        <div id="errorBanner" class="error-banner"></div>
-
-        <div class="field">
-          <label for="apiKeySuffixInput">YouTube Data API v3 Key (prefix implicit + ultimele 2 caractere)</label>
-          <div class="row" style="gap:8px;align-items:stretch">
-            <input id="apiKeyPrefixInput" type="text" readonly value="AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_" style="flex:1;min-width:190px;opacity:0.85;cursor:default" />
-            <input id="apiKeySuffixInput" type="text" maxlength="2" placeholder="XX" autocomplete="off" style="width:76px;text-align:center;font-weight:700;letter-spacing:2px;text-transform:uppercase" />
-          </div>
-          <small id="apiKeyPreview" style="color:var(--muted);font-size:0.74rem"></small>
-        </div>
-
-        <div class="toggle-row">
-          <div>
-            <strong>Filtru copii (vârstă configurabilă)</strong>
-            <small>Sub 13 ani: safeSearch strict + filtru extins; 13–16: moderat; 17+: doar restricționat 18+.</small>
-          </div>
-          <label class="switch">
-            <input id="under10Toggle" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="field">
-          <label for="maxAgeInput">Vârsta maximă pentru filtrare (1–17 ani)</label>
-          <input id="maxAgeInput" type="number" min="1" max="17" step="1" placeholder="10" />
-          <div class="age-presets" role="group" aria-label="Preset-uri vârstă">
-            <button type="button" class="age-preset" data-age="7">7 ani</button>
-            <button type="button" class="age-preset" data-age="10">10 ani</button>
-            <button type="button" class="age-preset" data-age="13">13 ani</button>
-            <button type="button" class="age-preset" data-age="16">16 ani</button>
-          </div>
-        </div>
-
-        <div class="toggle-row">
-          <div>
-            <strong>Afișează clipuri demo la pornire</strong>
-            <small>Implicit oprit: la deschidere rămâne doar căutarea și Favoritele.</small>
-          </div>
-          <label class="switch">
-            <input id="showDemoToggle" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="field">
-          <label for="searchLimitInput">Număr rezultate „ascultabile” la căutare (1–30)</label>
-          <input id="searchLimitInput" type="number" min="1" max="30" step="1" placeholder="24" />
-        </div>
-
-        <div class="field">
-          <label for="newPinInput">Schimbă PIN-ul parental (opțional, 4–8 cifre)</label>
-          <div class="row" style="gap:8px">
-            <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nou" style="flex:1;min-width:120px" />
-            <input id="confirmPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmă PIN-ul" style="flex:1;min-width:120px" />
-          </div>
-          <small id="pinFeedback" style="color:var(--muted);font-size:0.76rem"></small>
-        </div>
-
-        <div class="row" style="justify-content:flex-end">
-          <button id="clearKeyBtn" class="ghost" type="button">Șterge cheia</button>
-          <button id="saveSettingsBtn" type="button">Salvează</button>
-        </div>
-
-        <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0" />
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong>Jurnal link-uri (7 zile + Dislike permanent)</strong>
-          <button id="clearHistoryBtn" class="ghost" type="button" style="padding:6px 10px;font-size:0.78rem">Golește jurnalul</button>
-        </div>
-        <div id="historyList" class="history-box"></div>
-      </div>
     </div>
   </div>
 
@@ -448,21 +573,34 @@
         pin: "soundtube_v9_pin",
         autoplay: "soundtube_v10_autoplay",
         searchLimit: "soundtube_v11_search_limit",
-        viewAll: "soundtube_v11_view_all"
+        viewAll: "soundtube_v11_view_all",
+        // Spotify
+        spClientId: "soundtube_sp_client_id",
+        spToken: "soundtube_sp_token",
+        spTokenExp: "soundtube_sp_token_exp",
+        spVerifier: "soundtube_sp_pkce_verifier",
+        spPlaylists: "soundtube_sp_playlists",
+        spEnabledPlaylists: "soundtube_sp_enabled_playlists",
+        spLastQuery: "soundtube_sp_last_query",
+        spLastTracks: "soundtube_sp_last_tracks",
+        spViewAll: "soundtube_sp_view_all"
       };
+
       const DEFAULT_PIN = "1234";
       const DEFAULT_API_KEY_PREFIX = "AIzaSyDTajUMU-XdLO2To8r3HrIdb0rL3Xy7_";
       const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
       const PER_PAGE = 6;
+      const SP_SCOPES = "playlist-read-private playlist-read-collaborative user-library-read";
 
       const DEMO_ITEMS = [
-        { id: "jfKfPfyJRdk", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "Audio" },
-        { id: "aqz-KE-bpKQ", title: "Big Buck Bunny - Poveste animată scurtă", channel: "Blender", ratingNote: "Audio" },
-        { id: "2OEL4P1Rz04", title: "Muzică liniștitoare pentru somn și lectură", channel: "Soothing Relaxation", ratingNote: "Audio" }
+        { id: "jfKfPfyJRdk", source: "youtube", title: "Lofi Hip Hop Radio - Beats to Relax/Study to", channel: "Lofi Girl", ratingNote: "Audio" },
+        { id: "aqz-KE-bpKQ", source: "youtube", title: "Big Buck Bunny - Poveste animată scurtă", channel: "Blender", ratingNote: "Audio" },
+        { id: "2OEL4P1Rz04", source: "youtube", title: "Muzică liniștitoare pentru somn și lectură", channel: "Soothing Relaxation", ratingNote: "Audio" }
       ];
 
       function normalizeId(raw) {
         const s = String(raw || "").trim();
+        if (s.startsWith("sp:")) return s;
         const m = s.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
         if (m) return m[1];
         return /^[a-zA-Z0-9_-]{11}$/.test(s) ? s : s;
@@ -474,18 +612,22 @@
         return Math.min(17, Math.max(1, Math.round(n)));
       }
 
-      function loadArray(key) {
+      function loadJSON(key, fallback) {
         try {
-          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
-          return Array.isArray(parsed) ? parsed : [];
+          const v = JSON.parse(localStorage.getItem(key) || "null");
+          return v === null || v === undefined ? fallback : v;
         } catch (_) {
-          return [];
+          return fallback;
         }
       }
 
+      function loadArray(key) {
+        const v = loadJSON(key, []);
+        return Array.isArray(v) ? v : [];
+      }
+
       function getDislikedIdSet() {
-        const raw = loadArray(STORAGE_KEYS.dislikes);
-        return new Set(raw.map(d => normalizeId(d.id)));
+        return new Set(loadArray(STORAGE_KEYS.dislikes).map(d => normalizeId(d.id)));
       }
 
       function pruneHistory(list) {
@@ -500,112 +642,179 @@
 
       const initialShowDemo = localStorage.getItem(STORAGE_KEYS.showDemo) === "true";
       const initialDislikes = loadArray(STORAGE_KEYS.dislikes).map(d => ({ ...d, id: normalizeId(d.id) }));
-      const initialFavorites = loadArray(STORAGE_KEYS.favorites).map(f => ({ ...f, id: normalizeId(f.id) }));
+      const initialFavorites = loadArray(STORAGE_KEYS.favorites).map(f => ({ ...f, id: normalizeId(f.id), source: f.source || (String(f.id).startsWith("sp:") ? "spotify" : "youtube") }));
       const initialHistory = pruneHistory(loadArray(STORAGE_KEYS.history)).map(h => ({ ...h, id: normalizeId(h.id) }));
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(initialHistory));
 
       const state = {
+        activeTab: "youtube", // youtube | spotify | favorites | settings
+        settingsUnlocked: false,
+        // YouTube
         apiKeySuffix: (localStorage.getItem(STORAGE_KEYS.apiKeySuffix) || "").trim().slice(0, 2),
         apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || DEFAULT_API_KEY_PREFIX,
-        favorites: initialFavorites,
-        dislikes: initialDislikes,
-        history: initialHistory,
-        lastPlayed: (() => {
-          try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || "null"); } catch (_) { return null; }
-        })(),
         under10: localStorage.getItem(STORAGE_KEYS.under10) !== "false",
         maxAge: clampAge(localStorage.getItem(STORAGE_KEYS.maxAge) || "10"),
         showDemo: initialShowDemo,
         lastQuery: localStorage.getItem(STORAGE_KEYS.lastQuery) || "",
-        currentPage: Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.currentPage) || "1")),
-        activeTab: "discover",
-        items: (() => {
+        ytPage: Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.currentPage) || "1")),
+        ytItems: (() => {
           const saved = loadArray(STORAGE_KEYS.lastResults).filter(i => !initialDislikes.some(d => d.id === i.id));
-          if (saved.length) return saved;
+          if (saved.length) return saved.map(x => ({ ...x, source: "youtube" }));
           return initialShowDemo ? DEMO_ITEMS.filter(i => !initialDislikes.some(d => d.id === i.id)) : [];
         })(),
+        ytViewAll: localStorage.getItem(STORAGE_KEYS.viewAll) !== "false",
+        searchLimit: Math.min(30, Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.searchLimit) || "24"))),
+        // Common
+        favorites: initialFavorites,
+        dislikes: initialDislikes,
+        history: initialHistory,
+        lastPlayed: loadJSON(STORAGE_KEYS.lastPlayed, null),
+        playQueue: [],
         currentIndex: 0,
+        currentTrack: null,
         player: null,
         playerReady: false,
-        keepAliveAudio: null,
         autoplay: localStorage.getItem(STORAGE_KEYS.autoplay) !== "false",
         isSeeking: false,
-        progressTimer: null,
-        searchLimit: Math.min(30, Math.max(1, Number(localStorage.getItem(STORAGE_KEYS.searchLimit) || "24"))),
-        viewAll: localStorage.getItem(STORAGE_KEYS.viewAll) !== "false"
+        // Spotify
+        spClientId: (localStorage.getItem(STORAGE_KEYS.spClientId) || "").trim(),
+        spToken: localStorage.getItem(STORAGE_KEYS.spToken) || "",
+        spTokenExp: Number(localStorage.getItem(STORAGE_KEYS.spTokenExp) || "0"),
+        spPlaylists: loadArray(STORAGE_KEYS.spPlaylists),
+        spEnabledPlaylists: loadJSON(STORAGE_KEYS.spEnabledPlaylists, {}),
+        spLastQuery: localStorage.getItem(STORAGE_KEYS.spLastQuery) || "",
+        spTracks: loadArray(STORAGE_KEYS.spLastTracks),
+        spSubTab: "playlists", // playlists | tracks
+        spPage: 1,
+        spViewAll: localStorage.getItem(STORAGE_KEYS.spViewAll) !== "false",
+        spAudio: new Audio(),
+        activeEngine: "youtube" // youtube | spotify
       };
+
+      state.spAudio.preload = "none";
 
       const els = {
         lastPlayed: document.getElementById("lastPlayed"),
-        modeDot: document.getElementById("modeDot"),
-        modeLabel: document.getElementById("modeLabel"),
-        kidsFilterBadge: document.getElementById("kidsFilterBadge"),
-        errorBanner: document.getElementById("errorBanner"),
-        searchForm: document.getElementById("searchForm"),
-        searchInput: document.getElementById("searchInput"),
-        tabDiscover: document.getElementById("tabDiscover"),
+        // Tabs & Panels
+        tabYouTube: document.getElementById("tabYouTube"),
+        tabSpotify: document.getElementById("tabSpotify"),
         tabFavorites: document.getElementById("tabFavorites"),
         tabFavoritesLabel: document.getElementById("tabFavoritesLabel"),
-        resultsGrid: document.getElementById("resultsGrid"),
-        paginationBar: document.getElementById("paginationBar"),
+        tabSettings: document.getElementById("tabSettings"),
+        panelYouTube: document.getElementById("panelYouTube"),
+        panelSpotify: document.getElementById("panelSpotify"),
+        panelFavorites: document.getElementById("panelFavorites"),
+        panelSettings: document.getElementById("panelSettings"),
+        // YouTube
+        ytSearchForm: document.getElementById("ytSearchForm"),
+        ytSearchInput: document.getElementById("ytSearchInput"),
+        ytViewAllToggle: document.getElementById("ytViewAllToggle"),
+        ytViewFilterHint: document.getElementById("ytViewFilterHint"),
+        ytResultsGrid: document.getElementById("ytResultsGrid"),
+        ytPaginationBar: document.getElementById("ytPaginationBar"),
+        // Spotify
+        spSearchForm: document.getElementById("spSearchForm"),
+        spSearchInput: document.getElementById("spSearchInput"),
+        spViewAllToggle: document.getElementById("spViewAllToggle"),
+        spViewFilterHint: document.getElementById("spViewFilterHint"),
+        spSubPlaylists: document.getElementById("spSubPlaylists"),
+        spSubTracks: document.getElementById("spSubTracks"),
+        spReloadPlaylistsBtn: document.getElementById("spReloadPlaylistsBtn"),
+        spEmbedContainer: document.getElementById("spEmbedContainer"),
+        spEmbedTitle: document.getElementById("spEmbedTitle"),
+        spEmbedFrame: document.getElementById("spEmbedFrame"),
+        spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
+        spResultsGrid: document.getElementById("spResultsGrid"),
+        spPaginationBar: document.getElementById("spPaginationBar"),
+        // Favorites
+        favResultsGrid: document.getElementById("favResultsGrid"),
+        favSummaryHint: document.getElementById("favSummaryHint"),
+        // Dock
         dockThumb: document.getElementById("dockThumb"),
         dockTitle: document.getElementById("dockTitle"),
         dockStatus: document.getElementById("dockStatus"),
         prevBtn: document.getElementById("prevBtn"),
         playPauseBtn: document.getElementById("playPauseBtn"),
         nextBtn: document.getElementById("nextBtn"),
+        autoplayBtn: document.getElementById("autoplayBtn"),
         dockFavBtn: document.getElementById("dockFavBtn"),
         dockDislikeBtn: document.getElementById("dockDislikeBtn"),
-        autoplayBtn: document.getElementById("autoplayBtn"),
         seekBar: document.getElementById("seekBar"),
         currentTimeLabel: document.getElementById("currentTimeLabel"),
         durationLabel: document.getElementById("durationLabel"),
-        viewAllToggle: document.getElementById("viewAllToggle"),
-        viewFilterHint: document.getElementById("viewFilterHint"),
-        searchLimitInput: document.getElementById("searchLimitInput"),
-        settingsModal: document.getElementById("settingsModal"),
-        openSettingsBtn: document.getElementById("openSettingsBtn"),
-        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        // Settings
         pinGate: document.getElementById("pinGate"),
         pinInput: document.getElementById("pinInput"),
         unlockBtn: document.getElementById("unlockBtn"),
+        lockSettingsBtn: document.getElementById("lockSettingsBtn"),
         settingsBody: document.getElementById("settingsBody"),
-        apiKeyPrefixInput: document.getElementById("apiKeyPrefixInput"),
+        ytModeDot: document.getElementById("ytModeDot"),
+        ytModeLabel: document.getElementById("ytModeLabel"),
+        spModeDot: document.getElementById("spModeDot"),
+        spModeLabel: document.getElementById("spModeLabel"),
+        kidsFilterBadge: document.getElementById("kidsFilterBadge"),
+        errorBanner: document.getElementById("errorBanner"),
+        spClientIdInput: document.getElementById("spClientIdInput"),
+        spRedirectHint: document.getElementById("spRedirectHint"),
+        spConnectBtn: document.getElementById("spConnectBtn"),
+        spDisconnectBtn: document.getElementById("spDisconnectBtn"),
+        spFetchPlaylistsBtn: document.getElementById("spFetchPlaylistsBtn"),
+        spSettingsPlaylists: document.getElementById("spSettingsPlaylists"),
         apiKeySuffixInput: document.getElementById("apiKeySuffixInput"),
         apiKeyPreview: document.getElementById("apiKeyPreview"),
         under10Toggle: document.getElementById("under10Toggle"),
         maxAgeInput: document.getElementById("maxAgeInput"),
         agePresetBtns: Array.from(document.querySelectorAll(".age-preset")),
         showDemoToggle: document.getElementById("showDemoToggle"),
-        clearKeyBtn: document.getElementById("clearKeyBtn"),
-        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+        searchLimitInput: document.getElementById("searchLimitInput"),
         newPinInput: document.getElementById("newPinInput"),
         confirmPinInput: document.getElementById("confirmPinInput"),
         pinFeedback: document.getElementById("pinFeedback"),
+        clearKeyBtn: document.getElementById("clearKeyBtn"),
+        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
         clearHistoryBtn: document.getElementById("clearHistoryBtn"),
         historyList: document.getElementById("historyList")
       };
 
-      function syncAgePresets(ageVal) {
-        const clamped = clampAge(ageVal);
-        els.agePresetBtns.forEach(btn => {
-          btn.classList.toggle("active", Number(btn.dataset.age) === clamped);
+      function showError(msg) {
+        if (!msg) {
+          els.errorBanner.classList.remove("show");
+          els.errorBanner.textContent = "";
+          return;
+        }
+        els.errorBanner.textContent = msg;
+        els.errorBanner.classList.add("show");
+      }
+
+      function isSpConnected() {
+        return Boolean(state.spToken && Date.now() < state.spTokenExp);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(Number(sec || 0)));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function switchTab(tab) {
+        // NU oprim redarea curenta!
+        state.activeTab = tab;
+        const map = {
+          youtube: [els.tabYouTube, els.panelYouTube],
+          spotify: [els.tabSpotify, els.panelSpotify],
+          favorites: [els.tabFavorites, els.panelFavorites],
+          settings: [els.tabSettings, els.panelSettings]
+        };
+        Object.entries(map).forEach(([key, [btn, panel]]) => {
+          btn.classList.toggle("active", key === tab);
+          panel.classList.toggle("active", key === tab);
         });
-      }
-
-      function getEffectiveApiKey() {
-        const suffix = (state.apiKeySuffix || "").trim().slice(0, 2);
-        if (suffix.length === 2) return DEFAULT_API_KEY_PREFIX + suffix;
-        const raw = (state.apiKey || "").trim();
-        if (raw && raw !== DEFAULT_API_KEY_PREFIX && raw.length >= 20) return raw;
-        return "";
-      }
-
-      function updateApiKeyPreview() {
-        const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
-        els.apiKeyPreview.textContent = suffix.length === 2
-          ? "Cheie completă configurată (39 caractere)."
-          : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
+        if (tab === "youtube") renderYouTubeGrid();
+        if (tab === "spotify") renderSpotifyGrid();
+        if (tab === "favorites") renderFavoritesGrid();
+        if (tab === "settings" && state.settingsUnlocked) {
+          renderHistory();
+          renderSpotifySettingsPlaylists();
+        }
       }
 
       function isDisliked(id) {
@@ -624,155 +833,305 @@
         return state.history.some(h => normalizeId(h.id) === nid);
       }
 
-      function getFilteredList(sourceList) {
-        const base = (Array.isArray(sourceList) ? sourceList : []).filter(x => !isDisliked(x.id));
-        if (state.activeTab === "favorites") return base;
-        if (state.viewAll) return base;
-        return base.filter(item => !isInRecentHistory(item.id));
-      }
-
-      function showError(msg) {
-        if (!msg) {
-          els.errorBanner.classList.remove("show");
-          els.errorBanner.textContent = "";
-          return;
-        }
-        els.errorBanner.textContent = msg;
-        els.errorBanner.classList.add("show");
-      }
-
       function recordHistory(item) {
         const nid = normalizeId(item.id);
         state.history = pruneHistory(state.history);
         const entry = {
           id: nid,
+          source: item.source || (nid.startsWith("sp:") ? "spotify" : "youtube"),
           title: item.title || nid,
-          channel: item.channel || "YouTube",
-          url: `https://youtu.be/${nid}`,
+          channel: item.channel || (nid.startsWith("sp:") ? "Spotify" : "YouTube"),
+          url: item.url || (nid.startsWith("sp:") ? `https://open.spotify.com/` : `https://youtu.be/${nid}`),
           openedAt: Date.now()
         };
         state.history = [entry, ...state.history.filter(h => normalizeId(h.id) !== nid)].slice(0, 300);
         localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
-        if (els.settingsBody.style.display === "flex") renderHistory();
+        if (state.settingsUnlocked) renderHistory();
+      }
+
+      function getEffectiveApiKey() {
+        const suffix = (state.apiKeySuffix || "").trim().slice(0, 2);
+        if (suffix.length === 2) return DEFAULT_API_KEY_PREFIX + suffix;
+        const raw = (state.apiKey || "").trim();
+        if (raw && raw !== DEFAULT_API_KEY_PREFIX && raw.length >= 20) return raw;
+        return "";
+      }
+
+      function getThumb(item) {
+        if (item.image) return item.image;
+        const nid = normalizeId(item.id);
+        if (nid.startsWith("sp:")) return "./logo.png";
+        return `https://i.ytimg.com/vi/${nid}/hqdefault.jpg`;
+      }
+
+      function getEnabledSpotifyPlaylists() {
+        return state.spPlaylists.filter(p => Boolean(state.spEnabledPlaylists[p.id]));
+      }
+
+      function syncAgePresets(ageVal) {
+        const clamped = clampAge(ageVal);
+        els.agePresetBtns.forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.age) === clamped);
+        });
+      }
+
+      function updateApiKeyPreview() {
+        const suffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
+        els.apiKeyPreview.textContent = suffix.length === 2
+          ? "Cheie completă configurată (39 caractere)."
+          : "Introdu ultimele 2 caractere pentru a activa căutarea live YouTube.";
       }
 
       function syncUI() {
-        const hasKey = Boolean(getEffectiveApiKey());
+        const hasYtKey = Boolean(getEffectiveApiKey());
         const age = clampAge(state.maxAge);
-        els.modeDot.className = "dot " + (hasKey ? "ok" : "");
-        els.modeLabel.textContent = hasKey ? "Mod API activ (căutare live YouTube)" : "Mod local / demo";
+        els.ytModeDot.className = "dot " + (hasYtKey ? "ok" : "");
+        els.ytModeLabel.textContent = hasYtKey ? "YouTube: API activ" : "YouTube: Mod demo";
+
+        const spOk = isSpConnected();
+        els.spModeDot.className = "dot " + (spOk ? "ok" : "");
+        els.spModeLabel.textContent = spOk ? `Spotify: Conectat (${state.spPlaylists.length} playlist-uri)` : "Spotify: Deconectat";
+
         els.kidsFilterBadge.textContent = state.under10 ? `Sub ${age} ani: ON` : `Sub ${age} ani: OFF`;
 
         const visibleFavs = state.favorites.filter(f => !isDisliked(f.id));
-        els.tabFavoritesLabel.textContent = `Favorite (${visibleFavs.length})`;
+        const enabledPlCount = getEnabledSpotifyPlaylists().length;
+        els.tabFavoritesLabel.textContent = `Favorite (${visibleFavs.length + enabledPlCount})`;
 
         els.lastPlayed.textContent = state.lastPlayed
-          ? `Ultima poveste: ${state.lastPlayed.title}`
-          : "Apasă pe o poveste ca să o asculți";
+          ? `Ultima redare: ${state.lastPlayed.title}`
+          : "Apasă pe o poveste sau o melodie ca să o asculți";
 
         els.autoplayBtn.textContent = state.autoplay ? "Auto: ON" : "Auto: OFF";
         els.autoplayBtn.setAttribute("aria-pressed", String(state.autoplay));
         els.autoplayBtn.classList.toggle("is-on", state.autoplay);
 
-        els.viewAllToggle.checked = state.viewAll;
-        els.viewFilterHint.textContent = state.viewAll ? "Ascult tot..." : "Ce nu am ascultat încă…";
+        els.ytViewAllToggle.checked = state.ytViewAll;
+        els.ytViewFilterHint.textContent = state.ytViewAll ? "Ascult tot..." : "Ce nu am ascultat încă…";
 
-        const current = state.items[state.currentIndex];
+        els.spViewAllToggle.checked = state.spViewAll;
+        els.spViewFilterHint.textContent = state.spViewAll ? "Ascult tot..." : "Ce nu am ascultat încă…";
+
+        els.spSubPlaylists.classList.toggle("active", state.spSubTab === "playlists");
+        els.spSubTracks.classList.toggle("active", state.spSubTab === "tracks");
+
+        const current = state.currentTrack;
         if (current) {
-          const nid = normalizeId(current.id);
           els.dockTitle.textContent = current.title;
-          els.dockThumb.src = `https://i.ytimg.com/vi/${nid}/hqdefault.jpg`;
-          const fav = isFavorite(nid);
-          const dis = isDisliked(nid);
-          els.dockFavBtn.textContent = fav ? "♥" : "♡";
+          els.dockThumb.src = getThumb(current);
+          const fav = isFavorite(current.id);
+          const dis = isDisliked(current.id);
+          els.dockFavBtn.textContent = fav ? "★" : "☆";
           els.dockFavBtn.classList.toggle("is-fav", fav);
           els.dockDislikeBtn.classList.toggle("is-disliked", dis);
         } else {
-          els.dockTitle.textContent = "Alege o poveste";
+          els.dockTitle.textContent = "Alege o poveste sau o melodie";
           els.dockThumb.src = "./logo.png";
-          els.dockFavBtn.textContent = "♡";
+          els.dockFavBtn.textContent = "☆";
           els.dockFavBtn.classList.remove("is-fav");
           els.dockDislikeBtn.classList.remove("is-disliked");
         }
       }
 
-      function renderPagination(totalItems) {
-        els.paginationBar.innerHTML = "";
-        if (state.activeTab === "favorites" || totalItems <= PER_PAGE) return;
+      // ===== RENDER YOUTUBE =====
+      function renderPagination(container, totalItems, currentPage, onPage) {
+        container.innerHTML = "";
+        if (totalItems <= PER_PAGE) return;
         const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
-        if (state.currentPage > totalPages) state.currentPage = 1;
+        const safePage = Math.min(totalPages, Math.max(1, currentPage));
         for (let p = 1; p <= totalPages; p++) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "page-btn" + (p === state.currentPage ? " active" : "");
+          btn.className = "page-btn" + (p === safePage ? " active" : "");
           btn.textContent = `Pagina ${p}`;
-          btn.addEventListener("click", () => {
-            state.currentPage = p;
-            localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
-            renderGrid();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          });
-          els.paginationBar.appendChild(btn);
+          btn.addEventListener("click", () => onPage(p));
+          container.appendChild(btn);
         }
       }
 
-      function renderGrid() {
-        const fullList = getFilteredList(state.activeTab === "favorites" ? state.favorites : state.items);
-        const startIdx = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
-        const list = state.activeTab === "favorites" ? fullList : fullList.slice(startIdx, startIdx + PER_PAGE);
-        els.tabDiscover.classList.toggle("active", state.activeTab === "discover");
-        els.tabFavorites.classList.toggle("active", state.activeTab === "favorites");
+      function createMediaCard(item, onPlay, opts = {}) {
+        const nid = normalizeId(item.id);
+        const fav = isFavorite(nid);
+        const isSp = item.source === "spotify" || nid.startsWith("sp:");
+        const activeId = normalizeId(state.currentTrack?.id);
+        const card = document.createElement("article");
+        card.className = "glass card" + (nid === activeId ? " active-card" : "");
+        const badgeText = opts.badge || item.ratingNote || (isSp ? "Spotify" : "YouTube");
+        card.innerHTML = `
+          <div class="thumb-wrap ${isSp ? "square" : ""}" role="button" tabindex="0">
+            <img src="${getThumb(item)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+            <span class="badge ${isSp ? "sp" : "yt"}">${escapeHtml(badgeText)}</span>
+          </div>
+          <div class="card-footer">
+            <div class="card-info">
+              <div class="card-title">${escapeHtml(item.title)}</div>
+              <div class="card-meta">${escapeHtml(item.channel || (isSp ? "Spotify" : "YouTube"))}</div>
+            </div>
+            ${opts.hideActions ? "" : `
+            <div class="card-actions">
+              <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button" title="Favorit">${fav ? "★" : "☆"}</button>
+              <button class="icon-btn dislike-btn" type="button" title="Dislike">👎</button>
+            </div>`}
+          </div>
+        `;
+        card.querySelector(".thumb-wrap").addEventListener("click", onPlay);
+        card.querySelector(".card-info").addEventListener("click", onPlay);
+        if (!opts.hideActions) {
+          card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(item));
+          card.querySelector(".dislike-btn").addEventListener("click", () => toggleDislike(item));
+        }
+        return card;
+      }
 
-        els.resultsGrid.innerHTML = "";
-        if (!list.length) {
-          els.resultsGrid.innerHTML = `<div class="glass card"><div class="card-title">${
-            state.activeTab === "favorites"
-              ? "Nu ai povești la Favorite încă."
-              : "Caută o poveste sau lipește un link (sau activează clipurile demo din Setări)."
-          }</div></div>`;
-          renderPagination(0);
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderYouTubeGrid() {
+        const base = state.ytItems.filter(x => !isDisliked(x.id));
+        const fullList = state.ytViewAll ? base : base.filter(x => !isInRecentHistory(x.id));
+        const totalPages = Math.max(1, Math.ceil(fullList.length / PER_PAGE));
+        if (state.ytPage > totalPages) state.ytPage = 1;
+        const start = (state.ytPage - 1) * PER_PAGE;
+        const slice = fullList.slice(start, start + PER_PAGE);
+
+        els.ytResultsGrid.innerHTML = "";
+        if (!slice.length) {
+          els.ytResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Caută o poveste sau un cântec pe YouTube (sau activează clipurile demo din Setări).</div></div>`;
+          renderPagination(els.ytPaginationBar, 0, 1, () => {});
+          return;
+        }
+        slice.forEach((item, idx) => {
+          const card = createMediaCard(item, () => {
+            state.playQueue = [...fullList];
+            playQueueIndex(start + idx);
+          });
+          els.ytResultsGrid.appendChild(card);
+        });
+        renderPagination(els.ytPaginationBar, fullList.length, state.ytPage, p => {
+          state.ytPage = p;
+          localStorage.setItem(STORAGE_KEYS.currentPage, String(p));
+          renderYouTubeGrid();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      // ===== RENDER SPOTIFY =====
+      function openSpotifyPlaylistEmbed(playlist) {
+        // Oprim audio YT/preview daca e cazul, sau lasam utilizatorul sa asculte playlist-ul
+        if (state.player?.pauseVideo) { try { state.player.pauseVideo(); } catch (_) {} }
+        state.spAudio.pause();
+        els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
+        els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
+        els.spEmbedContainer.classList.add("open");
+        switchTab("spotify");
+      }
+
+      function renderSpotifyGrid() {
+        els.spResultsGrid.innerHTML = "";
+        if (!isSpConnected()) {
+          els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Spotify nu este conectat încă.</div><div class="card-meta">Mergi la tab-ul <b>Setări</b> pentru a conecta contul Spotify cu Client ID.</div></div>`;
+          renderPagination(els.spPaginationBar, 0, 1, () => {});
           return;
         }
 
-        const activeId = normalizeId(state.items[state.currentIndex]?.id);
-        list.forEach((item, idx) => {
-          const nid = normalizeId(item.id);
-          const fav = isFavorite(nid);
-          const card = document.createElement("article");
-          card.className = "glass card" + (nid === activeId ? " active-card" : "");
-          card.innerHTML = `
-            <div class="thumb-wrap" role="button" tabindex="0">
-              <img src="https://i.ytimg.com/vi/${nid}/hqdefault.jpg" alt="${item.title}" loading="lazy" />
-              <span class="badge">${item.ratingNote || "Audio"}</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-info">
-                <div class="card-title">${item.title}</div>
-                <div class="card-meta">${item.channel || "YouTube"}</div>
-              </div>
-              <div class="card-actions">
-                <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button">${fav ? "♥" : "♡"}</button>
-                <button class="icon-btn dislike-btn" type="button">👎</button>
-              </div>
-            </div>
-          `;
-          const playThis = () => {
-            const offset = state.activeTab === "favorites" ? 0 : (state.currentPage - 1) * PER_PAGE;
-            const chosen = fullList[offset + idx];
-            if (!chosen || isDisliked(chosen.id)) return;
-            if (state.activeTab === "favorites") state.items = [...fullList];
-            const realIdx = state.items.findIndex(x => normalizeId(x.id) === normalizeId(chosen.id));
-            playIndex(realIdx >= 0 ? realIdx : 0);
-          };
-          card.querySelector(".thumb-wrap").addEventListener("click", playThis);
-          card.querySelector(".card-info").addEventListener("click", playThis);
-          card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(item));
-          card.querySelector(".dislike-btn").addEventListener("click", () => toggleDislike(item));
-          els.resultsGrid.appendChild(card);
+        if (state.spSubTab === "playlists") {
+          const list = state.spPlaylists;
+          if (!list.length) {
+            els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Nu s-au găsit playlist-uri.</div><div class="card-meta">Apasă „↻ Reîncarcă playlist-uri”.</div></div>`;
+            renderPagination(els.spPaginationBar, 0, 1, () => {});
+            return;
+          }
+          const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+          if (state.spPage > totalPages) state.spPage = 1;
+          const start = (state.spPage - 1) * PER_PAGE;
+          list.slice(start, start + PER_PAGE).forEach(pl => {
+            const item = {
+              id: `sp:playlist:${pl.id}`,
+              source: "spotify",
+              title: pl.name,
+              channel: `${pl.tracksTotal || 0} piese`,
+              image: pl.image || "./logo.png"
+            };
+            const card = createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
+              badge: state.spEnabledPlaylists[pl.id] ? "În Favorite ★" : "Playlist",
+              hideActions: true
+            });
+            els.spResultsGrid.appendChild(card);
+          });
+          renderPagination(els.spPaginationBar, list.length, state.spPage, p => {
+            state.spPage = p;
+            renderSpotifyGrid();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          return;
+        }
+
+        // Tracks search results
+        const base = state.spTracks.filter(x => !isDisliked(x.id));
+        const fullList = state.spViewAll ? base : base.filter(x => !isInRecentHistory(x.id));
+        if (!fullList.length) {
+          els.spResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Caută o piesă sau un playlist pe Spotify folosind bara de căutare.</div></div>`;
+          renderPagination(els.spPaginationBar, 0, 1, () => {});
+          return;
+        }
+        const totalPages = Math.max(1, Math.ceil(fullList.length / PER_PAGE));
+        if (state.spPage > totalPages) state.spPage = 1;
+        const start = (state.spPage - 1) * PER_PAGE;
+        fullList.slice(start, start + PER_PAGE).forEach((item, idx) => {
+          const card = createMediaCard(item, () => {
+            state.playQueue = [...fullList];
+            playQueueIndex(start + idx);
+          }, { badge: item.previewUrl ? "Preview 30s" : "Spotify Embed" });
+          els.spResultsGrid.appendChild(card);
         });
-        renderPagination(fullList.length);
+        renderPagination(els.spPaginationBar, fullList.length, state.spPage, p => {
+          state.spPage = p;
+          renderSpotifyGrid();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       }
 
+      // ===== RENDER FAVORITE =====
+      function renderFavoritesGrid() {
+        els.favResultsGrid.innerHTML = "";
+        const enabledPlaylists = getEnabledSpotifyPlaylists();
+        const favItems = state.favorites.filter(f => !isDisliked(f.id));
+
+        els.favSummaryHint.textContent = `${favItems.length} favorite individuale + ${enabledPlaylists.length} playlist-uri Spotify activate din Setări`;
+
+        if (!favItems.length && !enabledPlaylists.length) {
+          els.favResultsGrid.innerHTML = `<div class="glass card"><div class="card-title">Nu ai favorite încă.</div><div class="card-meta">Apasă ☆ pe orice melodie/poveste sau activează un playlist Spotify din Setări.</div></div>`;
+          return;
+        }
+
+        enabledPlaylists.forEach(pl => {
+          const item = {
+            id: `sp:playlist:${pl.id}`,
+            source: "spotify",
+            title: pl.name,
+            channel: `Playlist Spotify • ${pl.tracksTotal || 0} piese`,
+            image: pl.image || "./logo.png"
+          };
+          els.favResultsGrid.appendChild(createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
+            badge: "Playlist ★",
+            hideActions: true
+          }));
+        });
+
+        favItems.forEach((item, idx) => {
+          els.favResultsGrid.appendChild(createMediaCard(item, () => {
+            state.playQueue = [...favItems];
+            playQueueIndex(idx);
+          }));
+        });
+      }
+
+      // ===== RENDER HISTORY & SPOTIFY PLAYLISTS IN SETTINGS =====
       function renderHistory() {
         state.history = pruneHistory(state.history);
         localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
@@ -790,8 +1149,8 @@
           row.innerHTML = `
             <div class="history-top">
               <div>
-                <strong>${entry.title}</strong>
-                <div class="history-link">${entry.url || `https://youtu.be/${nid}`}</div>
+                <strong>${escapeHtml(entry.title)}</strong>
+                <div class="history-link">${escapeHtml(entry.url)}</div>
               </div>
               ${blocked ? `<span class="pill-blocked">Dislike (permanent)</span>` : `<span style="color:var(--muted);font-size:0.74rem">${dateStr}</span>`}
             </div>
@@ -803,15 +1162,65 @@
         });
       }
 
+      function renderSpotifySettingsPlaylists() {
+        els.spSettingsPlaylists.innerHTML = "";
+        if (!isSpConnected()) {
+          els.spSettingsPlaylists.innerHTML = `<div class="history-item">Conectează contul Spotify pentru a vedea și activa playlist-urile tale.</div>`;
+          return;
+        }
+        if (!state.spPlaylists.length) {
+          els.spSettingsPlaylists.innerHTML = `<div class="history-item">Nu ai încă playlist-uri încărcate. Apasă „↻ Adu playlist-urile mele”.</div>`;
+          return;
+        }
+        state.spPlaylists.forEach(pl => {
+          const enabled = Boolean(state.spEnabledPlaylists[pl.id]);
+          const row = document.createElement("div");
+          row.className = "sp-pl-row";
+          row.innerHTML = `
+            <div class="sp-pl-info">
+              <img src="${pl.image || "./logo.png"}" alt="" />
+              <div style="min-width:0">
+                <div class="sp-pl-name">${escapeHtml(pl.name)}</div>
+                <div class="sp-pl-meta">${pl.tracksTotal || 0} piese • ${enabled ? "Vizibil în Favorite" : "Ascuns din Favorite"}</div>
+              </div>
+            </div>
+            <label class="switch" title="Afișează în Favorite">
+              <input type="checkbox" ${enabled ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          `;
+          const cb = row.querySelector("input");
+          cb.addEventListener("change", () => {
+            state.spEnabledPlaylists[pl.id] = cb.checked;
+            localStorage.setItem(STORAGE_KEYS.spEnabledPlaylists, JSON.stringify(state.spEnabledPlaylists));
+            row.querySelector(".sp-pl-meta").textContent = `${pl.tracksTotal || 0} piese • ${cb.checked ? "Vizibil în Favorite" : "Ascuns din Favorite"}`;
+            syncUI();
+            if (state.activeTab === "favorites") renderFavoritesGrid();
+          });
+          els.spSettingsPlaylists.appendChild(row);
+        });
+      }
+
+      // ===== FAVORITE / DISLIKE =====
       function toggleFavorite(item) {
         const nid = normalizeId(item.id);
         if (isDisliked(nid)) return;
         const idx = state.favorites.findIndex(f => normalizeId(f.id) === nid);
         if (idx >= 0) state.favorites.splice(idx, 1);
-        else state.favorites.unshift({ id: nid, title: item.title, channel: item.channel || "YouTube" });
+        else state.favorites.unshift({
+          id: nid,
+          source: item.source || (nid.startsWith("sp:") ? "spotify" : "youtube"),
+          title: item.title,
+          channel: item.channel || "",
+          image: item.image || "",
+          previewUrl: item.previewUrl || "",
+          spotifyId: item.spotifyId || ""
+        });
         localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
         syncUI();
-        renderGrid();
+        if (state.activeTab === "youtube") renderYouTubeGrid();
+        if (state.activeTab === "spotify") renderSpotifyGrid();
+        if (state.activeTab === "favorites") renderFavoritesGrid();
       }
 
       function toggleDislike(item) {
@@ -820,19 +1229,95 @@
         if (idx >= 0) {
           state.dislikes.splice(idx, 1);
         } else {
-          state.dislikes.unshift({ id: nid, title: item.title || nid, channel: item.channel || "YouTube", blockedAt: Date.now() });
+          state.dislikes.unshift({ id: nid, title: item.title || nid, channel: item.channel || "", blockedAt: Date.now() });
           state.favorites = state.favorites.filter(f => normalizeId(f.id) !== nid);
           localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
           recordHistory({ ...item, id: nid });
         }
         localStorage.setItem(STORAGE_KEYS.dislikes, JSON.stringify(state.dislikes));
-        state.items = state.items.filter(x => !isDisliked(x.id));
-        if (state.currentIndex >= state.items.length) state.currentIndex = 0;
+        state.ytItems = state.ytItems.filter(x => !isDisliked(x.id));
+        state.spTracks = state.spTracks.filter(x => !isDisliked(x.id));
         syncUI();
-        renderGrid();
-        if (els.settingsBody.style.display === "flex") renderHistory();
+        if (state.activeTab === "youtube") renderYouTubeGrid();
+        if (state.activeTab === "spotify") renderSpotifyGrid();
+        if (state.activeTab === "favorites") renderFavoritesGrid();
+        if (state.settingsUnlocked) renderHistory();
       }
 
+      // ===== PLAYBACK (persista intre tab-uri) =====
+      function playQueueIndex(idx) {
+        if (!state.playQueue.length) return;
+        state.currentIndex = (idx + state.playQueue.length) % state.playQueue.length;
+        const item = state.playQueue[state.currentIndex];
+        const nid = normalizeId(item.id);
+        if (isDisliked(nid)) { showError("Acest element este marcat cu Dislike."); return; }
+
+        state.currentTrack = item;
+        state.lastPlayed = { id: nid, title: item.title, source: item.source };
+        localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
+        recordHistory(item);
+        syncUI();
+
+        if (item.source === "spotify" || nid.startsWith("sp:")) {
+          state.activeEngine = "spotify";
+          if (state.player?.pauseVideo) { try { state.player.pauseVideo(); } catch (_) {} }
+          if (item.previewUrl) {
+            state.spAudio.src = item.previewUrl;
+            state.spAudio.play().then(() => {
+              els.playPauseBtn.textContent = "❚❚";
+              els.dockStatus.textContent = "Spotify • Se redă preview...";
+            }).catch(() => {
+              els.dockStatus.textContent = "Deschide în Spotify Embed";
+            });
+          } else if (item.spotifyId) {
+            els.spEmbedTitle.textContent = item.title;
+            els.spEmbedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(item.spotifyId)}?utm_source=generator&theme=0`;
+            els.spEmbedContainer.classList.add("open");
+            els.dockStatus.textContent = "Spotify • Deschis în player-ul integrat";
+            els.playPauseBtn.textContent = "▶";
+          }
+        } else {
+          state.activeEngine = "youtube";
+          state.spAudio.pause();
+          els.dockStatus.textContent = "Se încarcă...";
+          if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
+            state.player.loadVideoById(nid);
+          }
+        }
+
+        if (state.activeTab === "youtube") renderYouTubeGrid();
+        if (state.activeTab === "spotify") renderSpotifyGrid();
+        if (state.activeTab === "favorites") renderFavoritesGrid();
+      }
+
+      state.spAudio.addEventListener("ended", () => {
+        if (state.autoplay && state.activeEngine === "spotify") playQueueIndex(state.currentIndex + 1);
+      });
+
+      setInterval(() => {
+        if (state.isSeeking) return;
+        if (state.activeEngine === "spotify" && !state.spAudio.paused) {
+          const cur = state.spAudio.currentTime || 0;
+          const dur = state.spAudio.duration || 0;
+          if (dur > 0) {
+            els.seekBar.max = String(Math.floor(dur));
+            els.seekBar.value = String(Math.floor(cur));
+            els.currentTimeLabel.textContent = formatTime(cur);
+            els.durationLabel.textContent = formatTime(dur);
+          }
+        } else if (state.activeEngine === "youtube" && state.player && state.playerReady) {
+          const cur = Number(state.player.getCurrentTime?.() || 0);
+          const dur = Number(state.player.getDuration?.() || 0);
+          if (dur > 0) {
+            els.seekBar.max = String(Math.floor(dur));
+            els.seekBar.value = String(Math.floor(cur));
+            els.currentTimeLabel.textContent = formatTime(cur);
+            els.durationLabel.textContent = formatTime(dur);
+          }
+        }
+      }, 500);
+
+      // ===== YOUTUBE API SEARCH =====
       function isAllowedForAge(item, contentRating = {}) {
         if (!state.under10) return true;
         if (contentRating.ytRating === "ytAgeRestricted") return false;
@@ -853,21 +1338,18 @@
         const age = clampAge(state.maxAge);
         if (!activeApiKey) {
           const q = query.toLowerCase();
-          state.items = DEMO_ITEMS.filter(i => !isDisliked(i.id) && (i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q)));
-          state.currentPage = 1;
-          renderGrid();
+          state.ytItems = DEMO_ITEMS.filter(i => !isDisliked(i.id) && (i.title.toLowerCase().includes(q) || i.channel.toLowerCase().includes(q)));
+          state.ytPage = 1;
+          renderYouTubeGrid();
           return;
         }
-
         const collected = [];
         const seenIds = new Set();
         let pageToken = "";
         let pagesFetched = 0;
 
         while (collected.length < targetCount && pagesFetched < 5) {
-          const params = new URLSearchParams({
-            part: "snippet", type: "video", maxResults: "50", q: query, key: activeApiKey
-          });
+          const params = new URLSearchParams({ part: "snippet", type: "video", maxResults: "50", q: query, key: activeApiKey });
           if (pageToken) params.set("pageToken", pageToken);
           if (state.under10) {
             params.set("safeSearch", age < 13 ? "strict" : "moderate");
@@ -875,12 +1357,10 @@
           }
           const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
           const data = await res.json();
-          if (!res.ok) {
-            showError(data?.error?.message || "Eroare la căutarea pe YouTube API.");
-            return;
-          }
+          if (!res.ok) { showError(data?.error?.message || "Eroare la căutarea YouTube API."); return; }
           const batchRaw = (data.items || []).map(it => ({
             id: normalizeId(it.id?.videoId),
+            source: "youtube",
             title: it.snippet?.title || "Poveste",
             channel: it.snippet?.channelTitle || "Canal",
             description: it.snippet?.description || ""
@@ -896,135 +1376,273 @@
               (vData.items || []).forEach(v => { ratingsMap[normalizeId(v.id)] = v.contentDetails?.contentRating || {}; });
             } catch (_) {}
           }
-
-          const filtered = batchRaw
+          batchRaw
             .filter(x => !isDisliked(x.id))
             .filter(item => isAllowedForAge(item, ratingsMap[item.id]))
-            .filter(item => state.viewAll || !isInRecentHistory(item.id))
-            .map(item => ({ ...item, ratingNote: state.under10 ? `Filtru <${age} ani` : "Standard" }));
-
-          for (const item of filtered) {
-            if (collected.length >= targetCount) break;
-            collected.push(item);
-          }
+            .filter(item => state.ytViewAll || !isInRecentHistory(item.id))
+            .forEach(item => {
+              if (collected.length < targetCount) {
+                collected.push({ ...item, ratingNote: state.under10 ? `Filtru <${age} ani` : "Standard" });
+              }
+            });
           pageToken = data.nextPageToken || "";
           pagesFetched += 1;
           if (!pageToken) break;
         }
-
-        state.items = collected;
+        state.ytItems = collected;
         state.lastQuery = query;
-        state.currentPage = 1;
+        state.ytPage = 1;
         localStorage.setItem(STORAGE_KEYS.lastQuery, query);
         localStorage.setItem(STORAGE_KEYS.currentPage, "1");
-        localStorage.setItem(STORAGE_KEYS.lastResults, JSON.stringify(state.items.slice(0, targetCount)));
-        state.activeTab = "discover";
+        localStorage.setItem(STORAGE_KEYS.lastResults, JSON.stringify(state.ytItems.slice(0, targetCount)));
         syncUI();
-        renderGrid();
+        renderYouTubeGrid();
       }
 
-      function playIndex(idx) {
-        if (!state.items.length) return;
-        state.currentIndex = (idx + state.items.length) % state.items.length;
-        const item = state.items[state.currentIndex];
-        const nid = normalizeId(item.id);
-        recordHistory({ ...item, id: nid });
-        if (isDisliked(nid)) {
-          showError("Acest clip este marcat cu Dislike.");
-          return;
-        }
-        state.lastPlayed = { id: nid, title: item.title };
-        localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify(state.lastPlayed));
-        syncUI();
-        renderGrid();
-        els.dockStatus.textContent = "Se încarcă...";
-        if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
-          state.player.loadVideoById(nid);
+      // ===== SPOTIFY OAUTH PKCE + API =====
+      function getRedirectUri() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      async function generatePKCE() {
+        const array = new Uint8Array(64);
+        crypto.getRandomValues(array);
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+        const verifier = Array.from(array, x => chars[x % chars.length]).join("");
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+        const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return { verifier, challenge };
+      }
+
+      async function startSpotifyLogin() {
+        showError("");
+        const cid = els.spClientIdInput.value.trim();
+        if (!cid) { showError("Introdu întâi Spotify Client ID în câmpul de mai sus."); return; }
+        state.spClientId = cid;
+        localStorage.setItem(STORAGE_KEYS.spClientId, cid);
+        const { verifier, challenge } = await generatePKCE();
+        localStorage.setItem(STORAGE_KEYS.spVerifier, verifier);
+        const params = new URLSearchParams({
+          response_type: "code",
+          client_id: cid,
+          scope: SP_SCOPES,
+          redirect_uri: getRedirectUri(),
+          code_challenge_method: "S256",
+          code_challenge: challenge
+        });
+        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+      }
+
+      async function handleSpotifyCallback() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get("code");
+        if (!code) return;
+        const verifier = localStorage.getItem(STORAGE_KEYS.spVerifier) || "";
+        const cid = state.spClientId;
+        if (!verifier || !cid) return;
+        try {
+          const body = new URLSearchParams({
+            client_id: cid,
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: getRedirectUri(),
+            code_verifier: verifier
+          });
+          const res = await fetch("https://accounts.spotify.com/api/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body
+          });
+          const data = await res.json();
+          if (data.access_token) {
+            state.spToken = data.access_token;
+            state.spTokenExp = Date.now() + Number(data.expires_in || 3600) * 1000;
+            localStorage.setItem(STORAGE_KEYS.spToken, state.spToken);
+            localStorage.setItem(STORAGE_KEYS.spTokenExp, String(state.spTokenExp));
+            window.history.replaceState({}, document.title, getRedirectUri());
+            await fetchSpotifyPlaylists();
+          }
+        } catch (_) {}
+      }
+
+      async function fetchSpotifyPlaylists() {
+        if (!isSpConnected()) { showError("Spotify nu este conectat sau token-ul a expirat."); return; }
+        try {
+          const all = [];
+          let nextUrl = "https://api.spotify.com/v1/me/playlists?limit=50";
+          while (nextUrl) {
+            const res = await fetch(nextUrl, { headers: { Authorization: `Bearer ${state.spToken}` } });
+            const data = await res.json();
+            if (!res.ok) { showError(data?.error?.message || "Eroare la încărcarea playlist-urilor Spotify."); break; }
+            (data.items || []).forEach(pl => {
+              if (!pl || !pl.id) return;
+              all.push({
+                id: pl.id,
+                name: pl.name || "Playlist",
+                tracksTotal: pl.tracks?.total || 0,
+                image: pl.images?.[0]?.url || ""
+              });
+            });
+            nextUrl = data.next || null;
+          }
+          state.spPlaylists = all;
+          localStorage.setItem(STORAGE_KEYS.spPlaylists, JSON.stringify(all));
+          syncUI();
+          if (state.settingsUnlocked) renderSpotifySettingsPlaylists();
+          if (state.activeTab === "spotify") renderSpotifyGrid();
+          if (state.activeTab === "favorites") renderFavoritesGrid();
+        } catch (_) {
+          showError("Nu s-au putut încărca playlist-urile Spotify.");
         }
       }
 
+      async function searchSpotify(query) {
+        showError("");
+        if (!isSpConnected()) { switchTab("settings"); showError("Conectează întâi contul Spotify din Setări."); return; }
+        try {
+          const params = new URLSearchParams({ q: query, type: "track", limit: "24" });
+          const res = await fetch(`https://api.spotify.com/v1/search?${params.toString()}`, {
+            headers: { Authorization: `Bearer ${state.spToken}` }
+          });
+          const data = await res.json();
+          if (!res.ok) { showError(data?.error?.message || "Eroare la căutarea pe Spotify."); return; }
+          const tracks = (data.tracks?.items || []).map(t => ({
+            id: `sp:track:${t.id}`,
+            spotifyId: t.id,
+            source: "spotify",
+            title: t.name,
+            channel: (t.artists || []).map(a => a.name).join(", "),
+            image: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url || "",
+            previewUrl: t.preview_url || "",
+            url: t.external_urls?.spotify || `https://open.spotify.com/track/${t.id}`
+          })).filter(x => !isDisliked(x.id));
+          state.spTracks = tracks;
+          state.spLastQuery = query;
+          state.spSubTab = "tracks";
+          state.spPage = 1;
+          localStorage.setItem(STORAGE_KEYS.spLastQuery, query);
+          localStorage.setItem(STORAGE_KEYS.spLastTracks, JSON.stringify(tracks));
+          syncUI();
+          renderSpotifyGrid();
+        } catch (_) {
+          showError("Eroare la conectarea cu API-ul Spotify.");
+        }
+      }
+
+      // ===== YOUTUBE IFRAME API =====
       window.onYouTubeIframeAPIReady = function () {
         const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined;
         state.player = new YT.Player("ytPlayer", {
           height: "1", width: "1", videoId: "jfKfPfyJRdk",
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...(origin ? { origin } : {}) },
           events: {
-            onReady: () => {
-              state.playerReady = true;
-              els.dockStatus.textContent = "Pregătit";
-              setInterval(() => {
-                if (!state.player || state.isSeeking) return;
-                const cur = Number(state.player.getCurrentTime?.() || 0);
-                const dur = Number(state.player.getDuration?.() || 0);
-                if (dur > 0) {
-                  els.seekBar.max = String(Math.floor(dur));
-                  els.seekBar.value = String(Math.floor(cur));
-                  els.currentTimeLabel.textContent = `${Math.floor(cur / 60)}:${String(Math.floor(cur % 60)).padStart(2, "0")}`;
-                  els.durationLabel.textContent = `${Math.floor(dur / 60)}:${String(Math.floor(dur % 60)).padStart(2, "0")}`;
-                }
-              }, 500);
-            },
-            onStateChange: (ev) => {
-              if (ev.data === YT.PlayerState.PLAYING) {
-                els.playPauseBtn.textContent = "❚❚";
-                els.dockStatus.textContent = "Se redă...";
-              } else if (ev.data === YT.PlayerState.PAUSED) {
-                els.playPauseBtn.textContent = "▶";
-                els.dockStatus.textContent = "Pauză";
-              } else if (ev.data === YT.PlayerState.ENDED && state.autoplay) {
-                playIndex(state.currentIndex + 1);
-              }
+            onReady: () => { state.playerReady = true; els.dockStatus.textContent = "Pregătit"; },
+            onStateChange: ev => {
+              if (state.activeEngine !== "youtube") return;
+              if (ev.data === YT.PlayerState.PLAYING) { els.playPauseBtn.textContent = "❚❚"; els.dockStatus.textContent = "YouTube • Se redă..."; }
+              else if (ev.data === YT.PlayerState.PAUSED) { els.playPauseBtn.textContent = "▶"; els.dockStatus.textContent = "Pauză"; }
+              else if (ev.data === YT.PlayerState.ENDED && state.autoplay) playQueueIndex(state.currentIndex + 1);
             }
           }
         });
       };
-
       const ytTag = document.createElement("script");
       ytTag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(ytTag);
 
-      els.searchForm.addEventListener("submit", e => { e.preventDefault(); const q = els.searchInput.value.trim(); if (q) searchYouTube(q); });
-      els.tabDiscover.addEventListener("click", () => { state.activeTab = "discover"; renderGrid(); });
-      els.tabFavorites.addEventListener("click", () => { state.activeTab = "favorites"; renderGrid(); });
-      els.prevBtn.addEventListener("click", () => playIndex(state.currentIndex - 1));
-      els.nextBtn.addEventListener("click", () => playIndex(state.currentIndex + 1));
-      els.dockFavBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleFavorite(cur); });
-      els.dockDislikeBtn.addEventListener("click", () => { const cur = state.items[state.currentIndex]; if (cur) toggleDislike(cur); });
-      els.autoplayBtn.addEventListener("click", () => { state.autoplay = !state.autoplay; localStorage.setItem(STORAGE_KEYS.autoplay, String(state.autoplay)); syncUI(); });
-      els.viewAllToggle.addEventListener("change", () => { state.viewAll = els.viewAllToggle.checked; localStorage.setItem(STORAGE_KEYS.viewAll, String(state.viewAll)); state.currentPage = 1; syncUI(); renderGrid(); });
+      // ===== EVENTS =====
+      els.tabYouTube.addEventListener("click", () => switchTab("youtube"));
+      els.tabSpotify.addEventListener("click", () => switchTab("spotify"));
+      els.tabFavorites.addEventListener("click", () => switchTab("favorites"));
+      els.tabSettings.addEventListener("click", () => switchTab("settings"));
+
+      els.ytSearchForm.addEventListener("submit", e => { e.preventDefault(); const q = els.ytSearchInput.value.trim(); if (q) searchYouTube(q); });
+      els.ytViewAllToggle.addEventListener("change", () => {
+        state.ytViewAll = els.ytViewAllToggle.checked;
+        localStorage.setItem(STORAGE_KEYS.viewAll, String(state.ytViewAll));
+        state.ytPage = 1; syncUI(); renderYouTubeGrid();
+      });
+
+      els.spSearchForm.addEventListener("submit", e => { e.preventDefault(); const q = els.spSearchInput.value.trim(); if (q) searchSpotify(q); });
+      els.spViewAllToggle.addEventListener("change", () => {
+        state.spViewAll = els.spViewAllToggle.checked;
+        localStorage.setItem(STORAGE_KEYS.spViewAll, String(state.spViewAll));
+        state.spPage = 1; syncUI(); renderSpotifyGrid();
+      });
+      els.spSubPlaylists.addEventListener("click", () => { state.spSubTab = "playlists"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
+      els.spSubTracks.addEventListener("click", () => { state.spSubTab = "tracks"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
+      els.spReloadPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
+      els.spCloseEmbedBtn.addEventListener("click", () => { els.spEmbedContainer.classList.remove("open"); els.spEmbedFrame.src = "about:blank"; });
+
+      els.prevBtn.addEventListener("click", () => playQueueIndex(state.currentIndex - 1));
+      els.nextBtn.addEventListener("click", () => playQueueIndex(state.currentIndex + 1));
+      els.dockFavBtn.addEventListener("click", () => { if (state.currentTrack) toggleFavorite(state.currentTrack); });
+      els.dockDislikeBtn.addEventListener("click", () => { if (state.currentTrack) toggleDislike(state.currentTrack); });
+      els.autoplayBtn.addEventListener("click", () => {
+        state.autoplay = !state.autoplay;
+        localStorage.setItem(STORAGE_KEYS.autoplay, String(state.autoplay));
+        syncUI();
+      });
       els.playPauseBtn.addEventListener("click", () => {
-        if (!state.player || !state.playerReady) { playIndex(state.currentIndex); return; }
-        if (state.player.getPlayerState?.() === YT.PlayerState.PLAYING) state.player.pauseVideo();
-        else state.player.playVideo();
+        if (state.activeEngine === "spotify") {
+          if (state.spAudio.paused) { state.spAudio.play().catch(() => {}); els.playPauseBtn.textContent = "❚❚"; }
+          else { state.spAudio.pause(); els.playPauseBtn.textContent = "▶"; }
+        } else if (state.player && state.playerReady) {
+          if (state.player.getPlayerState?.() === YT.PlayerState.PLAYING) state.player.pauseVideo();
+          else state.player.playVideo();
+        }
       });
       els.seekBar.addEventListener("input", () => { state.isSeeking = true; });
-      els.seekBar.addEventListener("change", () => { state.player?.seekTo?.(Number(els.seekBar.value || 0), true); state.isSeeking = false; });
-
-      els.openSettingsBtn.addEventListener("click", () => {
-        els.pinInput.value = "";
-        els.pinGate.style.display = "block";
-        els.settingsBody.style.display = "none";
-        els.settingsModal.classList.add("open");
+      els.seekBar.addEventListener("change", () => {
+        const val = Number(els.seekBar.value || 0);
+        if (state.activeEngine === "spotify") state.spAudio.currentTime = val;
+        else state.player?.seekTo?.(val, true);
+        state.isSeeking = false;
       });
-      els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("open"));
+
+      // Settings PIN
       els.unlockBtn.addEventListener("click", () => {
         const expected = (localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN).trim();
         if (els.pinInput.value.trim() === expected) {
+          state.settingsUnlocked = true;
+          els.pinGate.style.display = "none";
+          els.settingsBody.style.display = "flex";
+          els.lockSettingsBtn.style.display = "inline-flex";
           els.apiKeySuffixInput.value = state.apiKeySuffix;
+          els.spClientIdInput.value = state.spClientId;
+          els.spRedirectHint.textContent = `Redirect URI de adăugat în Spotify Developer Dashboard: ${getRedirectUri()}`;
           updateApiKeyPreview();
           els.under10Toggle.checked = state.under10;
           els.maxAgeInput.value = String(clampAge(state.maxAge));
           syncAgePresets(state.maxAge);
           els.showDemoToggle.checked = state.showDemo;
           els.searchLimitInput.value = String(state.searchLimit);
-          els.pinGate.style.display = "none";
-          els.settingsBody.style.display = "flex";
+          renderSpotifySettingsPlaylists();
           renderHistory();
         } else {
           els.pinInput.value = "";
           els.pinInput.placeholder = "PIN greșit";
         }
       });
+      els.lockSettingsBtn.addEventListener("click", () => {
+        state.settingsUnlocked = false;
+        els.pinInput.value = "";
+        els.pinGate.style.display = "block";
+        els.settingsBody.style.display = "none";
+        els.lockSettingsBtn.style.display = "none";
+      });
+
+      els.spConnectBtn.addEventListener("click", startSpotifyLogin);
+      els.spDisconnectBtn.addEventListener("click", () => {
+        state.spToken = ""; state.spTokenExp = 0; state.spPlaylists = [];
+        localStorage.removeItem(STORAGE_KEYS.spToken);
+        localStorage.removeItem(STORAGE_KEYS.spTokenExp);
+        localStorage.removeItem(STORAGE_KEYS.spPlaylists);
+        syncUI(); renderSpotifySettingsPlaylists(); renderSpotifyGrid(); renderFavoritesGrid();
+      });
+      els.spFetchPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
+
       els.maxAgeInput.addEventListener("input", () => syncAgePresets(els.maxAgeInput.value));
       els.agePresetBtns.forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1038,22 +1656,26 @@
         els.apiKeySuffixInput.value = "";
         state.apiKeySuffix = "";
         localStorage.removeItem(STORAGE_KEYS.apiKeySuffix);
-        updateApiKeyPreview();
-        syncUI();
+        updateApiKeyPreview(); syncUI();
       });
-      els.clearHistoryBtn.addEventListener("click", () => { state.history = []; localStorage.setItem(STORAGE_KEYS.history, "[]"); renderHistory(); });
+      els.clearHistoryBtn.addEventListener("click", () => {
+        state.history = [];
+        localStorage.setItem(STORAGE_KEYS.history, "[]");
+        renderHistory();
+      });
       els.saveSettingsBtn.addEventListener("click", () => {
         const np = els.newPinInput.value.trim();
         const cp = els.confirmPinInput.value.trim();
         if (np || cp) {
-          if (!/^\d{4,8}$/.test(np) || np !== cp) {
-            els.pinFeedback.textContent = "PIN invalid sau nu coincide.";
-            return;
-          }
+          if (!/^\d{4,8}$/.test(np) || np !== cp) { els.pinFeedback.textContent = "PIN invalid sau nu coincide."; return; }
           localStorage.setItem(STORAGE_KEYS.pin, np);
+          els.newPinInput.value = ""; els.confirmPinInput.value = "";
+          els.pinFeedback.textContent = "PIN actualizat!";
         }
         state.apiKeySuffix = els.apiKeySuffixInput.value.trim().slice(0, 2);
         localStorage.setItem(STORAGE_KEYS.apiKeySuffix, state.apiKeySuffix);
+        state.spClientId = els.spClientIdInput.value.trim();
+        localStorage.setItem(STORAGE_KEYS.spClientId, state.spClientId);
         state.under10 = els.under10Toggle.checked;
         state.maxAge = clampAge(els.maxAgeInput.value);
         state.showDemo = els.showDemoToggle.checked;
@@ -1062,17 +1684,20 @@
         localStorage.setItem(STORAGE_KEYS.maxAge, String(state.maxAge));
         localStorage.setItem(STORAGE_KEYS.showDemo, String(state.showDemo));
         localStorage.setItem(STORAGE_KEYS.searchLimit, String(state.searchLimit));
-        if (!els.searchInput.value.trim() && state.activeTab === "discover") {
-          state.items = state.showDemo ? DEMO_ITEMS.filter(i => !isDisliked(i.id)) : [];
+        if (!els.ytSearchInput.value.trim()) {
+          state.ytItems = state.showDemo ? DEMO_ITEMS.filter(i => !isDisliked(i.id)) : [];
         }
         syncUI();
-        renderGrid();
-        els.settingsModal.classList.remove("open");
+        renderYouTubeGrid();
+        showError("");
       });
 
-      if (state.lastQuery) els.searchInput.value = state.lastQuery;
+      // Init
+      if (state.lastQuery) els.ytSearchInput.value = state.lastQuery;
+      if (state.spLastQuery) els.spSearchInput.value = state.spLastQuery;
+      handleSpotifyCallback();
       syncUI();
-      renderGrid();
+      renderYouTubeGrid();
     })();
   </script>
 </body>
