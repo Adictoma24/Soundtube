@@ -53,11 +53,13 @@
       gap: 8px;
       padding: 8px 10px 10px;
       border-radius: 26px;
-      background: rgba(22, 28, 42, 0.78);
-      backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(32px) saturate(160%);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.35),
+        0 14px 32px rgba(0, 0, 0, 0.28);
     }
 
     .sticky-header {
@@ -127,14 +129,20 @@
       color: #fecaca;
     }
 
-    /* 4 main tabs */
+    /* Main tabs: flex so hidden Spotify tab never creates an empty column or off-center YouTube icon */
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 6px;
+      width: 100%;
     }
-    @media (max-width: 600px) {
-      .tabs { grid-template-columns: repeat(2, 1fr); }
+    .tabs button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 4px;
     }
     .tabs button {
       background: transparent;
@@ -232,7 +240,7 @@
       .search-row { gap: 8px; }
       .search-row .view-toolbar { padding: 7px 9px; gap: 7px; }
       .search-row .view-toolbar strong { font-size: 0.76rem; }
-      .search-row .view-toolbar small { display: none; }
+      .search-row .view-toolbar small { display: block; font-size: 0.64rem; line-height: 1.1; }
       .search-box { padding: 3px 8px; }
       .search-box input { font-size: 0.84rem; padding: 6px 2px; }
       .search-trigger span { display: none; }
@@ -336,10 +344,17 @@
 
     .dock {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30;
-      max-width: 820px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      max-width: 820px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
       border-radius: 26px;
     }
-    .dock-top { display: flex; align-items: center; gap: 10px; }
+    .dock-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 600px) {
+      .dock-top { flex-wrap: wrap; gap: 6px 8px; }
+      .dock-info { flex: 1 1 calc(100% - 62px); min-width: 0; }
+      .dock-top .row { width: 100%; justify-content: space-between; gap: 2px; }
+      .dock .row button { padding: 6px 6px; font-size: 1rem; }
+      #autoplayBtn { font-size: 0.74rem; padding: 6px 4px; }
+    }
     .dock-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,0.1); }
     .dock-info { flex: 1; min-width: 0; }
     .dock-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1564,6 +1579,8 @@
           state.activeEngine = "youtube";
           stopSpotifyEmbed();
           els.dockStatus.textContent = "Se încarcă...";
+          els.dockTitle.textContent = item.title || "Poveste";
+          els.dockStatus.textContent = "YouTube • Se încarcă...";
           if (state.player && state.playerReady && typeof state.player.loadVideoById === "function") {
             state.player.loadVideoById(nid);
           }
