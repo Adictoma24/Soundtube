@@ -556,7 +556,7 @@
     <!-- PANEL YOUTUBE -->
     <section id="panelYouTube" class="tab-panel active">
 
-      <div id="spErrorBanner" class="sp-error-banner" role="alert"></div>
+      <div id="ytErrorBanner" class="error-banner" role="alert"></div>
 
       <div id="ytResultsGrid" class="grid"></div>
       <nav id="ytPaginationBar" class="pagination" aria-label="Paginare YouTube"></nav>
@@ -564,6 +564,8 @@
 
     <!-- PANEL SPOTIFY -->
     <section id="panelSpotify" class="tab-panel">
+      <div id="spErrorBanner" class="sp-error-banner" role="alert"></div>
+
       <div class="search-row">
         <form id="spSearchForm" class="search-box">
           <input id="spSearchInput" type="search" placeholder="Caută piese sau playlist-uri..." autocomplete="off" />
@@ -1011,10 +1013,12 @@
         if (!msg) {
           els.spErrorBanner.classList.remove("show");
           els.spErrorBanner.textContent = "";
+          syncErrorBannerVisibility();
           return;
         }
         els.spErrorBanner.textContent = msg;
         els.spErrorBanner.classList.add("show");
+        syncErrorBannerVisibility();
       }
 
       function friendlySpotifyError(status, fallback) {
@@ -1025,13 +1029,22 @@
       }
 
       function showError(msg) {
+        const ytBanner = document.getElementById("ytErrorBanner");
         if (!msg) {
           els.errorBanner.classList.remove("show");
           els.errorBanner.textContent = "";
+          if (ytBanner) {
+            ytBanner.classList.remove("show");
+            ytBanner.textContent = "";
+          }
           return;
         }
         els.errorBanner.textContent = msg;
         els.errorBanner.classList.add("show");
+        if (ytBanner) {
+          ytBanner.textContent = msg;
+          ytBanner.classList.add("show");
+        }
       }
 
       function isSpConnected() {
@@ -1068,6 +1081,18 @@
         if (tab === "settings" && state.settingsUnlocked) {
           renderHistory();
           renderSpotifySettingsPlaylists();
+        }
+        syncErrorBannerVisibility();
+      }
+
+      function syncErrorBannerVisibility() {
+        const ytBanner = document.getElementById("ytErrorBanner");
+        const spBanner = els.spErrorBanner;
+        if (ytBanner) {
+          ytBanner.style.display = state.activeTab === "youtube" && ytBanner.textContent.trim() ? "block" : "none";
+        }
+        if (spBanner) {
+          spBanner.style.display = state.activeTab === "spotify" && spBanner.textContent.trim() ? "block" : "none";
         }
       }
 
