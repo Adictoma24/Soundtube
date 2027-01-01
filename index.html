@@ -836,6 +836,9 @@
       }
 
       function switchTab(tab) {
+        if (tab === "spotify" && !isSpConnected()) {
+          tab = "youtube";
+        }
         state.activeTab = tab;
         const map = {
           youtube: [els.tabYouTube, els.panelYouTube],
@@ -947,6 +950,14 @@
         els.ytModeLabel.textContent = hasYtKey ? "YouTube: API activ" : "YouTube: Mod demo";
 
         const spOk = isSpConnected();
+        els.tabSpotify.style.display = spOk ? "" : "none";
+        if (!spOk && state.activeTab === "spotify") {
+          state.activeTab = "youtube";
+          els.tabYouTube.classList.add("active");
+          els.tabSpotify.classList.remove("active");
+          els.panelYouTube.classList.add("active");
+          els.panelSpotify.classList.remove("active");
+        }
         els.spModeDot.className = "dot " + (spOk ? "ok" : "");
         els.spModeLabel.textContent = spOk ? `Spotify: Conectat (${state.spPlaylists.length} playlist-uri)` : "Spotify: Deconectat";
 
@@ -1575,19 +1586,22 @@
         } catch (_) {}
 
         const verifier = readPkceValue(STORAGE_KEYS.spVerifier);
+        const savedSuffix = (localStorage.getItem(STORAGE_KEYS.spClientIdSuffix) || state.spClientIdSuffix || "").trim().slice(0, 2);
+        if (savedSuffix.length === 2) state.spClientIdSuffix = savedSuffix;
         const cid = getEffectiveSpClientId();
         if (!verifier || !cid) {
           try { sessionStorage.removeItem(STORAGE_KEYS.spInflightCode); } catch (_) {}
-          showSpotifyError("Lipsește verificatorul PKCE după redirect. Reconectează contul Spotify din Setări.");
+          showSpotifyError("Lipsește verificatorul PKCE sau Client ID după redirect. Reconectează contul Spotify din Setări.");
           return;
         }
 
         try {
+          const redirectUri = getRedirectUri();
           const body = new URLSearchParams({
             client_id: cid,
             grant_type: "authorization_code",
             code,
-            redirect_uri: getRedirectUri(),
+            redirect_uri: redirectUri,
             code_verifier: verifier
           });
           const res = await fetch("https://accounts.spotify.com/api/token", {
@@ -1595,9 +1609,10 @@
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.access_token) {
-            showSpotifyError(data.error_description || data.error || "Nu s-a putut finaliza schimbul de token Spotify.");
+            clearPkceStorage();
+            showSpotifyError(data.error_description || data.error || `Nu s-a putut finaliza schimbul de token Spotify (${res.status}).`);
             return;
           }
           state.spToken = data.access_token;
@@ -1849,6 +1864,9 @@
       (async () => {
         await handleSpotifyCallback();
         syncUI();
+        if (state.activeTab === "spotify" && !isSpConnected()) {
+          switchTab("youtube");
+        }
         renderYouTubeGrid();
         if (state.activeTab === "spotify") renderSpotifyGrid();
         if (state.activeTab === "favorites") renderFavoritesGrid();
