@@ -873,7 +873,9 @@
           panel.classList.toggle("active", key === tab);
         });
         const ytEngine = document.querySelector(".hidden-player-engine");
+        const dockEl = document.querySelector(".dock");
         if (ytEngine) ytEngine.style.display = tab === "spotify" ? "none" : "";
+        if (dockEl) dockEl.style.display = tab === "spotify" ? "none" : "";
         if (tab === "youtube") renderYouTubeGrid();
         if (tab === "spotify") renderSpotifyGrid();
         if (tab === "favorites") renderFavoritesGrid();
@@ -1578,7 +1580,7 @@
           while (nextUrl) {
             const res = await fetch(nextUrl, { headers: { Authorization: `Bearer ${state.spToken}` } });
             const data = await res.json();
-            if (!res.ok) { showError(data?.error?.message || "Eroare la încărcarea playlist-urilor Spotify."); break; }
+            if (!res.ok) { showSpotifyError(friendlySpotifyError(res.status, "Nu s-au putut încărca playlist-urile Spotify.")); break; }
             (data.items || []).forEach(pl => {
               if (!pl || !pl.id) return;
               all.push({
