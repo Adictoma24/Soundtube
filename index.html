@@ -119,9 +119,9 @@
     button.spotify-btn:hover { background: rgba(29, 185, 84, 0.36); }
 
     .fav-btn.is-fav, #dockFavBtn.is-fav {
-      background: rgba(250, 204, 21, 0.24);
-      border-color: rgba(250, 204, 21, 0.75);
-      color: #fef08a;
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.78);
+      color: #fca5a5;
     }
     .dislike-btn.is-disliked, #dockDislikeBtn.is-disliked {
       background: rgba(239, 68, 68, 0.32);
@@ -409,9 +409,9 @@
     #dockFavBtn.is-fav {
       background: transparent;
       border: none;
-      color: #facc15;
+      color: #ef4444;
       opacity: 1;
-      filter: drop-shadow(0 0 9px rgba(250, 204, 21, 0.5)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.55)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
     }
     #dockDislikeBtn.is-disliked {
       background: transparent;
@@ -533,7 +533,7 @@
       </button>
       <button id="tabFavorites" type="button" aria-label="Favorite" title="Favorite">
         <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5z" fill="#FACC15" />
+          <path d="M12 20.4l-1.45-1.32C5.4 14.36 2 11.28 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.78-3.4 6.86-8.55 11.54L12 20.4z" fill="#EF4444" />
         </svg>
       </button>
       <button id="tabSettings" type="button" aria-label="Setări" title="Setări">
@@ -579,13 +579,6 @@
         <button id="spReloadPlaylistsBtn" class="ghost subtab-btn" type="button">↻ Reîncarcă playlist-uri</button>
       </div>
 
-      <div id="spEmbedContainer" class="glass spotify-embed-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong id="spEmbedTitle">Playlist Spotify</strong>
-          <button id="spCloseEmbedBtn" class="ghost" type="button" style="padding:6px 12px">✕ Închide</button>
-        </div>
-        <iframe id="spEmbedFrame" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-      </div>
 
       <div id="spResultsGrid" class="grid"></div>
       <nav id="spPaginationBar" class="pagination" aria-label="Paginare Spotify"></nav>
@@ -770,7 +763,7 @@
         <button id="playPauseBtn" type="button" aria-label="Play/Pauză">▶</button>
         <button id="nextBtn" type="button" aria-label="Următor">⏭</button>
         <button id="autoplayBtn" type="button" aria-pressed="true" title="Autoplay">Auto: ON</button>
-        <button id="dockFavBtn" type="button" aria-label="Favorit">☆</button>
+        <button id="dockFavBtn" type="button" aria-label="Favorit">♡</button>
         <button id="dockDislikeBtn" class="dislike-btn" type="button" aria-label="Dislike">👎</button>
       </div>
     </div>
@@ -959,10 +952,6 @@
         spSubTracks: document.getElementById("spSubTracks"),
         spReloadPlaylistsBtn: document.getElementById("spReloadPlaylistsBtn"),
         spErrorBanner: document.getElementById("spErrorBanner"),
-        spEmbedContainer: document.getElementById("spEmbedContainer"),
-        spEmbedTitle: document.getElementById("spEmbedTitle"),
-        spEmbedFrame: document.getElementById("spEmbedFrame"),
-        spCloseEmbedBtn: document.getElementById("spCloseEmbedBtn"),
         spResultsGrid: document.getElementById("spResultsGrid"),
         spPaginationBar: document.getElementById("spPaginationBar"),
         favResultsGrid: document.getElementById("favResultsGrid"),
@@ -1230,7 +1219,7 @@
           els.dockThumb.src = getThumb(current);
           const fav = isFavorite(current.id);
           const dis = isDisliked(current.id);
-          els.dockFavBtn.textContent = fav ? "★" : "☆";
+          els.dockFavBtn.textContent = fav ? "♥" : "♡";
           els.dockFavBtn.classList.toggle("is-fav", fav);
           els.dockDislikeBtn.classList.toggle("is-disliked", dis);
         } else {
@@ -1277,7 +1266,7 @@
             </div>
             ${opts.hideActions ? "" : `
             <div class="card-actions">
-              <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button" title="Favorit">${fav ? "★" : "☆"}</button>
+              <button class="icon-btn fav-btn ${fav ? "is-fav" : ""}" type="button" title="Favorit">${fav ? "♥" : "♡"}</button>
               <button class="icon-btn dislike-btn" type="button" title="Dislike">👎</button>
             </div>`}
           </div>
@@ -1361,8 +1350,6 @@
       }
 
       function stopSpotifyEmbed() {
-        els.spEmbedContainer.classList.remove("open");
-        els.spEmbedFrame.src = "about:blank";
         state.spAudio.pause();
       }
 
@@ -1413,19 +1400,12 @@
             if (ok) {
               els.playPauseBtn.textContent = "❚❚";
               els.dockStatus.textContent = "Spotify Premium • Se redă playlist-ul integral...";
-              els.spEmbedContainer.classList.remove("open");
               return;
             }
-            els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
-            els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
-            els.spEmbedContainer.classList.add("open");
-            els.dockStatus.textContent = "Spotify • Redare în player-ul integrat";
+            els.dockStatus.textContent = "Spotify • Nu s-a putut porni redarea pe SDK";
           });
         } else {
-          els.spEmbedTitle.textContent = `Playlist Spotify: ${playlist.name}`;
-          els.spEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlist.id)}?utm_source=generator&theme=0`;
-          els.spEmbedContainer.classList.add("open");
-          els.dockStatus.textContent = "Spotify • Se inițializează SDK-ul / fallback Embed";
+          els.dockStatus.textContent = "Spotify • Se inițializează SDK-ul...";
         }
         switchTab("spotify");
       }
@@ -1456,7 +1436,7 @@
               image: pl.image || "./logo.png"
             };
             els.spResultsGrid.appendChild(createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
-              badge: state.spEnabledPlaylists[pl.id] ? "În Favorite ★" : "Playlist",
+              badge: state.spEnabledPlaylists[pl.id] ? "În Favorite ♥" : "Playlist",
               hideActions: true
             }));
           });
@@ -1499,7 +1479,7 @@
             image: pl.image || "./logo.png"
           };
           els.favResultsGrid.appendChild(createMediaCard(item, () => openSpotifyPlaylistEmbed(pl), {
-            badge: "Playlist ★",
+            badge: "Playlist ♥",
             hideActions: true
           }));
         });
@@ -1552,8 +1532,12 @@
           els.spSettingsPlaylists.innerHTML = `<div class="history-item">Nu ai încă playlist-uri încărcate. Apasă „↻ Adu playlist-urile mele”.</div>`;
           return;
         }
-        state.spPlaylists.forEach(pl => {
-          const enabled = Boolean(state.spEnabledPlaylists[pl.id]);
+        const enabledPlaylists = state.spPlaylists.filter(pl => Boolean(state.spEnabledPlaylists[pl.id]));
+        if (!enabledPlaylists.length) {
+          els.spSettingsPlaylists.innerHTML = `<div class="history-item">Niciun playlist selectat pentru Favorite.</div>`;
+          return;
+        }
+        enabledPlaylists.forEach(pl => {
           const row = document.createElement("div");
           row.className = "sp-pl-row";
           row.innerHTML = `
@@ -1561,11 +1545,11 @@
               <img src="${pl.image || "./logo.png"}" alt="" />
               <div style="min-width:0">
                 <div class="sp-pl-name">${escapeHtml(pl.name)}</div>
-                <div class="sp-pl-meta">${pl.tracksTotal || 0} piese • ${enabled ? "Vizibil în Favorite" : "Ascuns din Favorite"}</div>
+                <div class="sp-pl-meta">${pl.tracksTotal || 0} piese • Vizibil în Favorite</div>
               </div>
             </div>
             <label class="switch" title="Afișează în Favorite">
-              <input type="checkbox" ${enabled ? "checked" : ""} />
+              <input type="checkbox" checked />
               <span class="slider"></span>
             </label>
           `;
@@ -1573,8 +1557,8 @@
           cb.addEventListener("change", () => {
             state.spEnabledPlaylists[pl.id] = cb.checked;
             localStorage.setItem(STORAGE_KEYS.spEnabledPlaylists, JSON.stringify(state.spEnabledPlaylists));
-            row.querySelector(".sp-pl-meta").textContent = `${pl.tracksTotal || 0} piese • ${cb.checked ? "Vizibil în Favorite" : "Ascuns din Favorite"}`;
             syncUI();
+            renderSpotifySettingsPlaylists();
             if (state.activeTab === "favorites") renderFavoritesGrid();
           });
           els.spSettingsPlaylists.appendChild(row);
@@ -2138,7 +2122,6 @@
       els.spSubPlaylists.addEventListener("click", () => { state.spSubTab = "playlists"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spSubTracks.addEventListener("click", () => { state.spSubTab = "tracks"; state.spPage = 1; syncUI(); renderSpotifyGrid(); });
       els.spReloadPlaylistsBtn.addEventListener("click", fetchSpotifyPlaylists);
-      els.spCloseEmbedBtn.addEventListener("click", stopSpotifyEmbed);
 
       els.prevBtn.addEventListener("click", () => playQueueIndex(state.currentIndex - 1));
       els.nextBtn.addEventListener("click", () => playQueueIndex(state.currentIndex + 1));
